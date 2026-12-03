@@ -55,7 +55,45 @@ def problems(narr, audio, rate, sent=None):
     got = re.sub(r"[、。！？「」\s]", "", heard)
     if len(got) > len(base) * 1.25 + 4:
         out.append(f"台本より長い(余計な音?) {len(got)}字/{len(base)}字")
-    return [f"{p}:{heard}" for p in out]
+    out = [f"{p}:{heard}" for p in out]
+    return out + kana_problems(narr, audio, rate)
+
+
+# ---- ひらがなで聞き取って、読みを音で確かめる(2026-12-03 追加)----
+# 漢字で聞き取ると「順位」と出ても、実際は「うるおい」と読んでいることがある。
+# ひらがなで書かせると音どおりに出るので、「じゅんい」「じゅうはち」が聞こえるかを確かめる。
+# 台本の語: (聞こえるべき かな, 聞こえてはいけない かな)
+KANA_RULES = {"順位": ("じゅんい", ["うるおい", "うろい"]), "18年": ("じゅうはち", ["じゅうばち"]),
+              "十八年": ("じゅうはち", ["じゅうばち"]), "博多": ("はかた", ["あかた"])}
+KANA_PROMPT = "ぜんぶ ひらがな で かきます。"
+
+
+def transcribe_kana(audio, rate, words):
+    m = _load()
+    if not m:
+        return None
+    import scipy.signal as ss
+    a16 = ss.resample_poly(audio, 16000, rate) if rate != 16000 else audio
+    segs, _ = m.transcribe(a16, language="ja", beam_size=5, initial_prompt=KANA_PROMPT + "、".join(words) + "。")
+    return "".join(s.text for s in segs)
+
+
+def kana_problems(narr, audio, rate):
+    rules = {k: v for k, v in KANA_RULES.items() if k in narr}
+    if not rules:
+        return []
+    words = sorted({w for good, bad in rules.values() for w in [good, *bad]})
+    heard = transcribe_kana(audio, rate, words)
+    if heard is None:
+        return []
+    out = []
+    for k, (good, bad) in rules.items():
+        for b in bad:
+            if b in heard:
+                out.append(f"「{k}」が「{b}」と聞こえる(ひらがな):{heard}")
+        if good not in heard:
+            out.append(f"「{k}」の「{good}」が聞こえない(ひらがな):{heard}")
+    return out
 
 
 # ---- 笑い声・余計な音の自動チェック(2026-11-25 追加。笑い声は今後一切入れない)----
