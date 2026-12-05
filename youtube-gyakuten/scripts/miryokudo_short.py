@@ -211,7 +211,7 @@ def cover(path):
     """ショート用の縦サムネイル。本編のサムネイルと同じく 地図+「4位〜10位の魅力度戦争」。答えは出さない。"""
     im = vstage().convert("RGBA")
     sc = 3.3
-    draw_map(im, m.BOARD[2026], W / 2 - 235 * sc, 960 - 245 * sc, sc, 1.0, shade=40)
+    draw_map(im, m.all_prefs(), W / 2 - 235 * sc, 960 - 245 * sc, sc, 1.0, shade=40)   # トップ10に入った13県を赤く
     im = im.convert("RGB")
     d = ImageDraw.Draw(im)
     vs = vstage()   # 幕を上にかぶせ直す
@@ -223,8 +223,11 @@ def cover(path):
     outlined(d, (W / 2, 700), "4位〜10位の", 140, YELLOW, sw=14)
     outlined(d, (W / 2, 950), "魅力度", 220, RED, stroke=WHITE, sw=12)
     outlined(d, (W / 2, 1200), "戦争", 220, RED, stroke=WHITE, sw=12)
-    d.rounded_rectangle([W / 2 - 230, 1460, W / 2 + 230, 1570], radius=55, fill=YELLOW)
-    text(d, (W / 2, 1515), "マニアック回", 64, INK, anchor="mm")
+    # ショートのつかみ(スマホの下の方は再生ボタンなどで隠れるので、真ん中より少し下までに置く)
+    d.rounded_rectangle([W / 2 - 440, 1380, W / 2 + 440, 1530], radius=36, fill=RED, outline=WHITE, width=9)
+    text(d, (W / 2, 1455), "18年で戦えたのは13県だけ", 62, WHITE, anchor="mm")
+    d.rounded_rectangle([W / 2 - 230, 1590, W / 2 + 230, 1700], radius=55, fill=YELLOW)
+    text(d, (W / 2, 1645), "マニアック回", 64, INK, anchor="mm")
     im.save(path)
     return path
 
