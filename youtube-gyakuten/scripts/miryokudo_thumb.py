@@ -27,21 +27,39 @@ def podium_gray(d, cx, base):
         text(d, (cx + dx, base - h - 34), name, 40, (150, 156, 170), anchor="mm")
 
 
+def sword(d, x0, y0, x1, y1):
+    """刀(つば・柄つき)。(x0,y0)=切っ先、(x1,y1)=柄の端。"""
+    import math
+    ang = math.atan2(y1 - y0, x1 - x0)
+    ux, uy = math.cos(ang), math.sin(ang)
+    px, py = -uy, ux
+    L = math.hypot(x1 - x0, y1 - y0)
+    hx, hy = x0 + ux * L * 0.72, y0 + uy * L * 0.72   # つばの位置
+    w = 22
+    d.polygon([(x0, y0), (hx + px * w, hy + py * w), (hx - px * w, hy - py * w)], fill=(220, 226, 236), outline=INK)
+    d.line([(hx + px * 60, hy + py * 60), (hx - px * 60, hy - py * 60)], fill=(240, 190, 60), width=26)
+    d.line([(hx + ux * 14, hy + uy * 14), (x1, y1)], fill=(110, 40, 40), width=34)
+
+
 def thumb():
-    """情報をしぼる:題名・大きな「4位〜10位だけ」・マニアック回・1〜3位は除外 の4つだけ。"""
+    """「4位〜10位の魅力度戦争」だけを大きく。"""
     im, d = stage()
-    outlined(d, (110, 190), "都道府県の魅力度ランキング推移", 96, WHITE, sw=8, anchor="lm")
-    outlined(d, (110, 310), "作ってみた", 96, WHITE, sw=8, anchor="lm")
-    d.rounded_rectangle([1400, 260, 1810, 360], radius=50, fill=YELLOW)
-    text(d, (1605, 310), "マニアック回", 60, INK, anchor="mm")
-    # まん中:とにかく大きく
-    outlined(d, (830, 610), "4位〜10位", 280, YELLOW, sw=18, anchor="mm")
-    cx, cy = 1690, 600
-    d.rounded_rectangle([cx - 135, cy - 95, cx + 135, cy + 95], radius=30, fill=RED, outline=WHITE, width=10)
-    text(d, (cx, cy), "だけ", 124, WHITE, anchor="mm")
-    # 下:1〜3位は除外
-    d.rounded_rectangle([W / 2 - 300, 840, W / 2 + 300, 960], radius=24, fill=(70, 76, 92))
-    text(d, (W / 2, 900), "1〜3位は除外", 76, WHITE, anchor="mm")
+    # 戦いの背景:まん中を赤く光らせる
+    glow = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    g = ImageDraw.Draw(glow)
+    for r in range(620, 0, -20):
+        a = int(110 * (1 - r / 620))
+        g.ellipse([W / 2 - r * 1.6, 650 - r, W / 2 + r * 1.6, 650 + r], fill=(230, 60, 30, a))
+    im.paste(glow, (0, 0), glow)
+    d = ImageDraw.Draw(im)
+    sword(d, 520, 330, 1420, 980)
+    sword(d, 1400, 330, 500, 980)
+    text(d, (W / 2, 140), "都道府県魅力度ランキング 18年", 64, WHITE, anchor="mm")
+    outlined(d, (W / 2, 320), "4位〜10位の", 170, YELLOW, sw=14, anchor="mm")
+    outlined(d, (W / 2, 640), "魅力度戦争", 300, (255, 80, 50), stroke=WHITE, sw=14, anchor="mm")
+    d.text((W / 2, 640), "魅力度戦争", font=font(300), fill=(235, 50, 40), anchor="mm", stroke_width=5, stroke_fill=INK)
+    d.rounded_rectangle([W / 2 - 220, 860, W / 2 + 220, 960], radius=50, fill=YELLOW)
+    text(d, (W / 2, 910), "マニアック回", 60, INK, anchor="mm")
     return im
 
 
