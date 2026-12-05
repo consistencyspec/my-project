@@ -908,6 +908,10 @@ def stills(plan):
     print(out)
 
 
+# 指摘を受けて直した語。この語をふくむ場面だけ声をチェック・作り直す(空なら全場面)
+CHECK_ONLY = ["平清盛", "7月", "2017年", "天草", "下が", "下げ"]   # 2026-12-05 の指摘
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     plan = build_plan()
@@ -949,6 +953,8 @@ def main():
         return out + ([f"最後に余計な音({tail[0]:.1f}秒)"] if tail else [])
     for i in range(len(plan)):
         narr = plan[i][3][2]
+        if CHECK_ONLY and not any(w in narr for w in CHECK_ONLY):
+            continue   # 指摘のない場面の声は作り直さない(確認済みの声をそのまま使う)
         best, best_n = voices[i], issues(voices[i], narr)
         for _ in range(5):
             if not best_n:
