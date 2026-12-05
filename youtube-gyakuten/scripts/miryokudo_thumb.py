@@ -28,34 +28,20 @@ def podium_gray(d, cx, base):
 
 
 def thumb():
+    """情報をしぼる:題名・大きな「4位〜10位だけ」・マニアック回・1〜3位は除外 の4つだけ。"""
     im, d = stage()
-    # 上:シリーズ名と題名
-    text(d, (110, 110), "新常識クロニクル", 52, TRIM, anchor="lm")
-    outlined(d, (110, 215), "都道府県の魅力度ランキング推移", 92, WHITE, sw=8, anchor="lm")
-    outlined(d, (110, 330), "作ってみた", 92, WHITE, sw=8, anchor="lm")
-    # まん中左:大きく「4位〜10位」
-    outlined(d, (90, 560), "4位〜10位", 250, YELLOW, sw=16, anchor="lm")
-    # 「だけ」のハンコ
-    cx, cy = 1190, 385
-    d.rounded_rectangle([cx - 120, cy - 78, cx + 120, cy + 78], radius=24, fill=RED, outline=WHITE, width=8)
-    text(d, (cx, cy), "だけ", 104, WHITE, anchor="mm")
-    # 下:7つの席(地方の色)
-    y = 790
-    for i, p in enumerate(m.BOARD[2026]):
-        x = 120 + i * 156
-        d.rounded_rectangle([x, y - 62, x + 138, y + 62], radius=20, fill=m.rc(p))
-        text(d, (x + 69, y - 22), f"{4 + i}位", 36, WHITE, anchor="mm")
-        text(d, (x + 69, y + 26), p, 40 if len(p) < 3 else 34, WHITE, anchor="mm")
-    outlined(d, (120, 935), "18年分の入れ替わりを全部追いかけた", 54, WHITE, sw=6, anchor="lm")
-    # 右:1〜3位は灰色で「見ません」
-    podium_gray(d, 1590, 760)
-    cx, cy = 1590, 830
-    d.rounded_rectangle([cx - 210, cy - 58, cx + 210, cy + 58], radius=20, fill=RED, outline=WHITE, width=7)
-    text(d, (cx, cy), "1〜3位は除外", 58, WHITE, anchor="mm")
-    text(d, (1590, 925), "※ほぼ動かないので", 36, (200, 204, 214), heavy=False, anchor="mm")
-    # 右上:マニアック
-    d.rounded_rectangle([1430, 330, 1830, 420], radius=45, fill=YELLOW)
-    text(d, (1630, 375), "マニアック回", 54, INK, anchor="mm")
+    outlined(d, (110, 190), "都道府県の魅力度ランキング推移", 96, WHITE, sw=8, anchor="lm")
+    outlined(d, (110, 310), "作ってみた", 96, WHITE, sw=8, anchor="lm")
+    d.rounded_rectangle([1400, 260, 1810, 360], radius=50, fill=YELLOW)
+    text(d, (1605, 310), "マニアック回", 60, INK, anchor="mm")
+    # まん中:とにかく大きく
+    outlined(d, (830, 610), "4位〜10位", 280, YELLOW, sw=18, anchor="mm")
+    cx, cy = 1690, 600
+    d.rounded_rectangle([cx - 135, cy - 95, cx + 135, cy + 95], radius=30, fill=RED, outline=WHITE, width=10)
+    text(d, (cx, cy), "だけ", 124, WHITE, anchor="mm")
+    # 下:1〜3位は除外
+    d.rounded_rectangle([W / 2 - 300, 840, W / 2 + 300, 960], radius=24, fill=(70, 76, 92))
+    text(d, (W / 2, 900), "1〜3位は除外", 76, WHITE, anchor="mm")
     return im
 
 
