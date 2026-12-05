@@ -57,6 +57,31 @@ narrate.TEXT_READ += [(f"{n}点", ten(n)) for n in range(200, -1, -1)]
 narrate.TEXT_READ += [(f"{n}位", narrate.kana(n) + "い") for n in range(47, 0, -1)]
 
 
+# 指摘のあった場面だけ、送る文章をこの書き方にする(2026-12-05 指示)。(場面を見分ける語, [(台本の文字, 送る文字)])
+# 置きかえた文字は、ほかの読み方の処理を通さず、そのまま MiniMax に送る
+SCENE_FIX = [("全国の約3万人", [("3万人", "3万忍"), ("38位", "三重鉢位")]),
+             ("全47都道府県", [("全47都道府県", "全ヨン重ナナ都道府県"), ("2012年", "2012念")]),
+             ("1つ上なら", [("1つ上なら", "一つ植えなら")])]
+_mm_text = narrate.mm_text
+
+
+def mm_text_fixed(text):
+    fixes = [f for key, fs in SCENE_FIX if key in text for f in fs]
+    marks = []
+    for src, dst in fixes:
+        if src in text:
+            m = "QZ" + chr(65 + len(marks)) + "Q"
+            text = text.replace(src, m)
+            marks.append((m, dst))
+    out = _mm_text(text)
+    for m, dst in marks:
+        out = out.replace(m, dst)
+    return out
+
+
+narrate.mm_text = mm_text_fixed
+
+
 def scenes():
     out = []
     for line in open(STORY, encoding="utf-8"):
