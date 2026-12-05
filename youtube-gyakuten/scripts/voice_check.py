@@ -91,8 +91,11 @@ def kana_problems(narr, audio, rate):
         for b in bad:
             if b in heard:
                 out.append(f"「{k}」が「{b}」と聞こえる(ひらがな):{heard}")
-        if good not in heard:
-            out.append(f"「{k}」の「{good}」が聞こえない(ひらがな):{heard}")
+        need = narr.count(k)   # 台本に何回出てくるか。全部「good」と聞こえること(1回だけ合っていても合格にしない)
+        # ひらがなで書かずに漢字(数字)で書いたところは判断できないので数える(「うるおい」なら漢字でも「潤い」と出る)
+        alt = k.replace("十八", "18")
+        if heard.count(good) + heard.count(k) + (heard.count(alt) if alt != k else 0) < need:
+            out.append(f"「{k}」の「{good}」が{need}回聞こえない({heard.count(good)}回・ひらがな):{heard}")
     return out
 
 
