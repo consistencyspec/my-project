@@ -27,6 +27,7 @@
 - **卵の回のショート(縦・43秒)**:`.venv/bin/python scripts/egg_short.py` → `output/egg_short/egg_short.mp4`。`coffee_short.py` と同じ作り。1968→2005→2015 までを見せ、上限が消えた理由・その後の逆転・真犯人・最終結果は隠して本編へ誘導する(**ショートで本編の答えを出しすぎない**)。読み方の設定は卵の本編と同じ
 - **サムネイル**:タイトル画面と同じ形で全回統一(上に「新常識クロニクル」、大きな題名、副題、2つの派のラベル)。`python3 scripts/thumbnail.py` → `output/thumbnails/<回>.png`(1280x720)。新しい回は `thumbnail.py` の EPISODES に題名と副題を足す
 - **ショート動画(縦1080x1920・約48秒)**:`.venv/bin/python scripts/coffee_short.py` → `output/coffee_short/coffee_short.mp4`。本編への導入(予告編)。1991→2016→2018年の51対49の大接戦まで見せて、結末は出さずに「決着は本編で」。字幕つき(音なしでも分かる)。声と読み方のルールは本編と同じ
+- **コーヒーの回のショート(アニメのコント版・縦・約26秒)**:`.venv/bin/python scripts/coffee_skit_short.py` → `output/coffee_skit/coffee_skit.mp4`。日曜の昼、旦那「1日4、5杯なら良いらしいぞ」vs 奥さん「最近の研究知らないの？」→「どっちなんだよ！答えは本編で！」。絵は静止画で、声と効果音が鳴っている間だけ動く(口パク・弾み・擬音・揺れ)。ドーン・ガーンのカットだけ顔が劇画タッチ(ポーズ名の末尾 `_g`)。「4、5杯」は「しごはい」と読ませる。声は MiniMax(旦那(メガネのおっさん)=`Japanese_GenerousIzakayaOwner`、奥さん=`Japanese_DecisivePrincess`。スクリプト先頭の VOICES で変えられる)、効果音と BGM は合成。`--stills` でカットごとの静止画だけ書き出せる。投稿文は `content/coffee_skit_short_youtube.txt`
 - 作り方:`python3 scripts/frames.py` → `output/frames/` に画像と議席アニメ(mp4)ができる(GitHub には上げない)。日本語フォントは Noto CJK(Linux なら `fonts-noto-cjk-extra`)
 
 ## 動画の型
