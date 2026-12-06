@@ -6,6 +6,7 @@
 
   .venv/bin/python scripts/coffee_skit_short.py            -> output/coffee_skit/coffee_skit.mp4
   .venv/bin/python scripts/coffee_skit_short.py --stills   -> 各カットの静止画だけ(確認用)
+  .venv/bin/python scripts/coffee_skit_short.py --thumb    -> output/coffee_skit/coffee_skit_thumbnail.png(縦1080x1920)
 声は output/coffee_skit/voice/ にキャッシュする(台詞や声の設定を変えると作り直す)。
 """
 import hashlib
@@ -850,7 +851,7 @@ def end_text(im, d, t):
     k1 = out_back((t - 0.1) / 0.35)
     if k1 > 0:
         d.text((W / 2, 230), "新常識クロニクル", font=font(max(10, int(64 * k1))), fill=gold, anchor="mm")
-        d.text((W / 2, 420), "コーヒーは", font=font(max(10, int(150 * k1))), fill=white, anchor="mm")
+        d.text((W / 2, 420), "コーヒーは結局", font=font(max(10, int(128 * k1))), fill=white, anchor="mm")
         d.text((W / 2, 600), "体にいい？悪い？", font=font(max(10, int(118 * k1))), fill=(240, 128, 40), anchor="mm")
     # 二人のミニキャラ(声に合わせて弾む)
     for who, pose, x in (("夫", "doubt", 300), ("妻", "angry", 780)):
@@ -866,8 +867,41 @@ def end_text(im, d, t):
         d.text((W / 2, 1760), "研究の歴史30年を、データでたどります", font=font(40, False), fill=(210, 215, 230), anchor="mm")
 
 
+def bubble(im, d, box, tail, txt, size, col):
+    """吹き出し(しっぽつき)。"""
+    x0, y0, x1, y1 = box
+    d.polygon(tail, fill=(255, 255, 255), outline=LINE)
+    d.rounded_rectangle(box, radius=50, fill=(255, 255, 255), outline=LINE, width=8)
+    d.polygon([(tail[0][0] + 6, tail[0][1] - 6), (tail[1][0] - 6, tail[1][1] - 6), tail[2]], fill=(255, 255, 255))
+    lines = txt.split("\n")
+    for i, ln in enumerate(lines):
+        d.text(((x0 + x1) / 2, (y0 + y1) / 2 + (i - (len(lines) - 1) / 2) * size * 1.2), ln, font=font(size), fill=col, anchor="mm")
+
+
+def thumbnail():
+    """ショート用の縦長サムネイル。題名+言い合う夫婦。"""
+    im = flat((255, 236, 150), (255, 210, 90), True).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    d.text((W / 2, 120), "新常識クロニクル", font=font(56), fill=(176, 38, 48), anchor="mm", stroke_width=8, stroke_fill=(255, 255, 255))
+    d.text((W / 2, 290), "コーヒーは結局", font=font(140), fill=(255, 255, 255), anchor="mm", stroke_width=16, stroke_fill=LINE)
+    d.text((W / 2, 480), "体にいい？悪い？", font=font(126), fill=(240, 110, 30), anchor="mm", stroke_width=16, stroke_fill=(255, 255, 255))
+    for who, pose, x, y, sc in (("夫", "proud", 290, 1990, 0.82), ("妻", "angry_g", 800, 2000, 0.82)):
+        sp = sprite(who, pose, 0, sc)
+        im.alpha_composite(sp, (int(x - sp.width / 2), int(y - sp.height)))
+    d = ImageDraw.Draw(im)
+    bubble(im, d, [40, 600, 560, 800], [(250, 790), (330, 790), (300, 930)], "1日4、5杯なら\n良いらしいぞ", 58, (40, 100, 190))
+    bubble(im, d, [540, 650, 1050, 850], [(780, 840), (860, 840), (800, 960)], "最近の研究\n知らないの？", 58, (210, 50, 90))
+    outlined(d, (W / 2, 1120), "VS", 150, (230, 40, 50), (255, 255, 255), 14, rot=-8, base=im)
+    path = os.path.join(OUT, "coffee_skit_thumbnail.png")
+    im.convert("RGB").save(path)
+    return path
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if "--thumb" in sys.argv:
+        print(thumbnail())
+        return
     cuts = plan()
     if "--stills" in sys.argv:
         for i, c in enumerate(cuts):
