@@ -52,7 +52,7 @@ CUTS = [
     dict(bg="kitchen", cast=[("夫", "pour", 290, 1700, 1.0)], events=[
         (0.15, "sfx", ("chime", None, 0, 0)),
         (0.15, "title", "日曜の昼"),
-        (1.25, "voice", ("夫", "さ〜て、コーヒーでも入れるか", "さぁーて、コーヒーでも、いれるかぁ")),
+        (1.25, "voice", ("夫", "さーて、コーヒーでも入れるか", "さーて、コーヒーでも入れるか")),
         (1.3, "sfx", ("pour", "コポコポ…", 780, 780)),
     ], tail=0.3),
     dict(bg="kitchen", cast=[("夫", "pour", 250, 1700, 0.95), ("妻", "sus", 840, 1720, 0.98)], enter="妻", events=[
@@ -60,14 +60,14 @@ CUTS = [
         (0.55, "voice", ("妻", "あんた、飲み過ぎじゃない？", "あんた、のみすぎじゃない？")),
     ], tail=0.35),
     dict(bg="blue", cast=[("夫", "proud", 540, 1950, 1.45)], events=[
-        (0.2, "voice", ("夫", "え？ 1日4、5杯なら良いらしいぞ", "え？ いちにち、よん、ごはいなら、いいらしいぞ")),
+        (0.2, "voice", ("夫", "え？ 1日4、5杯なら良いらしいぞ", "え？ いちにち、しごはいなら、いいらしいぞ")),
         (0.25, "sfx", ("kira", "キラーン", 790, 170)),
     ], tail=0.3),
-    dict(bg="pink", cast=[("妻", "angry", 540, 1960, 1.45)], events=[
+    dict(bg="pink", cast=[("妻", "angry_g", 540, 1960, 1.45)], events=[
         (0.05, "sfx", ("don", "ドーン", 250, 190)),
         (0.3, "voice", ("妻", "は？ 最近の研究知らないの？", "は？ 最近の研究、知らないの？")),
     ], tail=0.3),
-    dict(bg="gray", cast=[("夫", "doubt", 540, 1950, 1.45)], events=[
+    dict(bg="gray", cast=[("夫", "doubt_g", 540, 1950, 1.45)], events=[
         (0.05, "sfx", ("gaan", "ガーン", 260, 190)),
         (0.75, "voice", ("夫", "いや、俺のも最新の研究って\n言ってたような…", "いや、おれのも、最新の研究って、言ってたような…")),
     ], tail=0.45, bgm_off=True),
@@ -263,8 +263,191 @@ def mouth(d, cx, cy, size, state, kind):
     E(d, [cx - wdt * 0.55, cy + h * 0.35, cx + wdt * 0.55, cy + h * 0.95], (240, 110, 120), 0)
 
 
+# ---------------- 劇画タッチの顔(ドーン・ガーンのカットだけ) ----------------
+SKIN_G = (248, 212, 178)
+INK_G = (34, 24, 22)
+
+
+def mx(pts):
+    """左右反転(顔の中心 x=500)。"""
+    return [(1000 - x, y) for x, y in pts]
+
+
+def hatch(im, poly, spacing=16, w=4, col=INK_G, ang=45, alpha=255):
+    """poly の中だけに平行線(影のハッチング)を引く。"""
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).polygon([(x * SS, y * SS) for x, y in poly], fill=255)
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lay)
+    xs, ys = [x for x, _ in poly], [y for _, y in poly]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    span = (x1 - x0) + (y1 - y0)
+    if ang == 90:
+        for x in np.arange(x0, x1, spacing):
+            ld.line([(x * SS, y0 * SS), (x * SS, y1 * SS)], fill=col + (alpha,), width=int(w * SS))
+    else:
+        t = math.tan(math.radians(ang))
+        for k in np.arange(-span, span, spacing):
+            ld.line([((x0 + k) * SS, y1 * SS), ((x0 + k + (y1 - y0) / t) * SS, y0 * SS)], fill=col + (alpha,), width=int(w * SS))
+    a = lay.getchannel("A")
+    from PIL import ImageChops
+    lay.putalpha(ImageChops.multiply(a, mask))
+    im.alpha_composite(lay)
+
+
+def head_poly(cx, cy, rx, ry, low):
+    """上は楕円、下はあごの角ばった形。"""
+    top = [(cx + rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a))) for a in range(180, 361, 10)]
+    return top + low
+
+
+def gekiga_husband(im, d, m):
+    hx, hy, ey = 500, 520, 545
+    for sx in (-1, 1):   # 耳
+        E(d, [hx + sx * 285 - 42, 450, hx + sx * 285 + 42, 610], SKIN_G, 11, INK_G)
+        A(d, [hx + sx * 285 - 22, 475, hx + sx * 285 + 22, 585], 90 - sx * 90 - 70, 90 - sx * 90 + 70, 7, INK_G)
+    low = [(790, 600), (770, 710), (705, 800), (610, 858), (500, 872), (390, 858), (295, 800), (230, 710), (210, 600)]
+    poly = head_poly(hx, hy, 290, 300, low)
+    P(d, poly, SKIN_G, 13)
+    # 影(右側と、あご)
+    hatch(im, [(650, 250), (780, 400), (795, 560), (775, 705), (705, 800), (610, 858), (655, 720), (690, 560), (670, 400)], 15, 4)
+    hatch(im, [(690, 700), (775, 705), (705, 800), (610, 858)], 13, 4, ang=-45)
+    hatch(im, [(360, 840), (640, 840), (610, 858), (500, 872), (390, 858)], 10, 4, ang=0.0001 + 30)
+    # ガーンの縦線(おでこ)
+    hatch(im, [(hx + 275 * math.cos(math.radians(t)), hy + 285 * math.sin(math.radians(t))) for t in range(205, 336, 5)], 17, 5, (60, 70, 130), 90)
+    # 髪(横と、てっぺん)
+    for sx in (-1, 1):
+        for k in range(6):
+            L(d, [(hx + sx * (240 + k * 9), 400 + k * 18), (hx + sx * (290 + k * 5), 410 + k * 18)], 6, INK_G)
+    for k in (-1, 0, 1):
+        L(d, [(hx + k * 40, 222), (hx + k * 50 + 20, 160), (hx + k * 30 + 45, 140)], 8, INK_G)
+    # おでこのしわ
+    for k, y in enumerate((395, 420, 445)):
+        A(d, [370 - k * 10, y - 18, 630 + k * 10, y + 30], 205, 335, 6, INK_G)
+    # まゆ(驚いて上がった太いまゆ)と眉間のしわ
+    brow = [(318, 478), (395, 438), (465, 450), (462, 468), (395, 462), (325, 500)]
+    P(d, brow, INK_G, 4)
+    P(d, mx(brow), INK_G, 4)
+    for x in (488, 512):
+        L(d, [(x, 465), (x + (x - 500) * 0.3, 505)], 5, INK_G)
+    # 目(白目に小さな黒目)・くま・目じりのしわ
+    for sx in (-1, 1):
+        ex = hx + sx * 100
+        E(d, [ex - 50, ey - 26, ex + 50, ey + 26], (255, 255, 255), 8, INK_G)
+        E(d, [ex - 8, ey - 8, ex + 8, ey + 8], INK_G, 0)
+        for k in range(3):
+            A(d, [ex - 50 + k * 6, ey + 6 + k * 14, ex + 50 - k * 6, ey + 46 + k * 14], 20, 160, 5, INK_G)
+        for k in range(3):
+            L(d, [(ex + sx * 82, ey - 14 + k * 16), (ex + sx * 112, ey - 24 + k * 22)], 4, INK_G)
+    # メガネ(太いふち)と光
+    for sx in (-1, 1):
+        gx = hx + sx * 100
+        E(d, [gx - 74, ey - 66, gx + 74, ey + 66], None, 14, INK_G)
+        L(d, [(gx - 40, ey - 30), (gx - 5, ey - 58)], 7, (255, 255, 255))
+        L(d, [(gx + 20, ey + 50), (gx + 52, ey + 22)], 5, (255, 255, 255))
+        L(d, [(hx + sx * 174, ey - 10), (hx + sx * 270, ey - 32)], 12, INK_G)
+    A(d, [hx - 30, ey - 22, hx + 30, ey + 14], 200, 340, 12, INK_G)
+    # 鼻(線と小鼻と影)
+    L(d, [(505, 600), (520, 660), (535, 690)], 7, INK_G)
+    A(d, [445, 668, 495, 708], 120, 300, 7, INK_G)
+    A(d, [515, 668, 565, 708], 240, 420, 7, INK_G)
+    hatch(im, [(510, 600), (548, 680), (525, 690)], 9, 3)
+    # ほうれい線
+    A(d, [370, 650, 470, 820], 110, 200, 7, INK_G)
+    A(d, [530, 650, 630, 820], 340, 70, 7, INK_G)
+    # 口(閉じ=食いしばった歯 / 開き=上下の歯が見える)
+    my = 760
+    if m == 0:
+        d.rounded_rectangle([425 * SS, (my - 22) * SS, 575 * SS, (my + 22) * SS], radius=10 * SS, fill=(255, 255, 255), outline=INK_G, width=7 * SS)
+        L(d, [(428, my), (572, my)], 5, INK_G)
+        for x in range(447, 575, 22):
+            L(d, [(x, my - 20), (x, my + 20)], 4, INK_G)
+    else:
+        h = 34 if m == 1 else 58
+        P(d, [(415, my - 26), (585, my - 26), (565, my - 26 + h), (435, my - 26 + h)], (90, 20, 25), 8)
+        d.rectangle([425 * SS, (my - 22) * SS, 575 * SS, (my - 6) * SS], fill=(255, 255, 255))
+        d.rectangle([440 * SS, (my - 30 + h) * SS, 560 * SS, (my - 30 + h + 0) * SS + 1], fill=(255, 255, 255))
+        for x in range(447, 575, 22):
+            L(d, [(x, my - 22), (x, my - 7)], 3, INK_G)
+    # ぶしょうひげ(点)
+    rng = np.random.default_rng(3)
+    for _ in range(140):
+        x, y = rng.uniform(330, 670), rng.uniform(790, 860)
+        if (x - 500) ** 2 / 170 ** 2 + (y - 760) ** 2 / 105 ** 2 < 1:
+            E(d, [x - 2.5, y - 2.5, x + 2.5, y + 2.5], INK_G, 0)
+    # 汗
+    for (x, y, r) in ((230, 470, 26), (780, 640, 22), (205, 690, 18), (760, 420, 16)):
+        P(d, [(x, y - r * 2.4), (x + r, y), (x, y + r), (x - r, y)], (180, 220, 250), 6)
+        L(d, [(x - r * 0.3, y - r * 0.6), (x - r * 0.3, y)], 4, (255, 255, 255))
+
+
+def gekiga_wife(im, d, m):
+    hx, hy, ey = 500, 540, 565
+    hair, hair_d = (150, 92, 60), (95, 55, 35)
+    low = [(755, 570), (735, 690), (675, 780), (585, 838), (500, 858), (415, 838), (325, 780), (265, 690), (245, 570)]
+    P(d, head_poly(hx, hy, 255, 260, low), SKIN_G, 13)
+    # 怒りの影(前髪の下の目もと)と右のほお
+    hatch(im, [(250, 400), (750, 400), (755, 490), (245, 490)], 12, 4, ang=30)
+    hatch(im, [(650, 560), (755, 570), (735, 690), (675, 780), (640, 690)], 14, 4)
+    # 前髪(毛の流れの線つき)
+    for k in range(-3, 4):
+        cx = hx + k * 72
+        box = [cx - 72, hy - 330, cx + 72, hy - 175 + abs(k) * 12]
+        E(d, box, hair, 11, INK_G)
+        for j in range(3):
+            A(d, [box[0] + 14 + j * 14, box[1] + 14 + j * 12, box[2] - 14 - j * 14, box[3] - 10 - j * 6], 200, 320, 4, hair_d)
+    # まゆ(するどく吊り上がる)と眉間のしわ
+    brow = [(318, 470), (472, 518), (468, 536), (322, 494)]
+    P(d, brow, INK_G, 4)
+    P(d, mx(brow), INK_G, 4)
+    for x in (484, 500, 516):
+        L(d, [(x, 482), (x, 530)], 5, INK_G)
+    # 目(切れ長・黒目に光・太いまつげ)
+    for flip in (False, True):
+        eye = [(335, 572), (380, 545), (448, 552), (475, 572), (420, 590), (365, 588)]
+        eye = mx(eye) if flip else eye
+        P(d, eye, (255, 255, 255), 6)
+        ix = 1000 - 418 if flip else 418
+        E(d, [ix - 24, ey - 20, ix + 24, ey + 24], (90, 50, 30), 0)
+        E(d, [ix - 11, ey - 7, ix + 11, ey + 13], INK_G, 0)
+        E(d, [ix + 4, ey - 12, ix + 14, ey - 2], (255, 255, 255), 0)
+        lid = [(330, 575), (380, 543), (450, 550), (480, 575)]
+        L(d, mx(lid) if flip else lid, 12, INK_G)
+        for k in range(3):
+            pts = [(338 - k * 4, 568 - k * 8), (310 - k * 6, 552 - k * 12)]
+            L(d, mx(pts) if flip else pts, 6, INK_G)
+        low_l = [(370, 600), (430, 602)]
+        L(d, mx(low_l) if flip else low_l, 4, INK_G)
+    # 青筋
+    vx, vy = 650, 400
+    for a0 in (0, 90, 180, 270):
+        A(d, [vx - 60 + (a0 in (0, 270)) * 60, vy - 60 + (a0 in (0, 90)) * 60,
+              vx + (a0 in (0, 270)) * 60, vy + (a0 in (0, 90)) * 60], a0 + 180, a0 + 270, 13, (210, 30, 45))
+    # 鼻
+    L(d, [(505, 600), (495, 665)], 6, INK_G)
+    A(d, [475, 655, 515, 685], 90, 230, 6, INK_G)
+    hatch(im, [(508, 605), (530, 670), (505, 672)], 8, 3)
+    # 口(閉じ=きゅっと結んだ唇 / 開き=歯を食いしばって叫ぶ)
+    my = 745
+    lip = (200, 50, 60)
+    if m == 0:
+        P(d, [(430, my), (470, my - 16), (500, my - 8), (530, my - 16), (570, my), (500, my + 4)], lip, 6)
+        P(d, [(435, my + 2), (500, my + 6), (565, my + 2), (530, my + 26), (470, my + 26)], lip, 6)
+        L(d, [(480, my + 14), (505, my + 12)], 4, (255, 210, 210))
+    else:
+        h = 30 if m == 1 else 52
+        P(d, [(420, my - 18), (580, my - 18), (556, my - 18 + h), (444, my - 18 + h)], (100, 20, 30), 9)
+        d.rectangle([430 * SS, (my - 13) * SS, 570 * SS, (my + 1) * SS], fill=(255, 255, 255))
+        for x in range(450, 570, 20):
+            L(d, [(x, my - 13), (x, my)], 3, INK_G)
+        L(d, [(415, my - 20), (585, my - 20)], 8, lip)
+    A(d, [430, 790, 570, 840], 30, 150, 5, INK_G)   # あごの線
+
+
 def husband(pose, m):
-    """旦那:丸い顔・薄い頭・ポロシャツ。(1000x1500 の座標で描く)"""
+    """旦那:丸い顔・薄い頭・メガネ・ポロシャツ。(1000x1500 の座標で描く)。pose が _g で終わると顔だけ劇画タッチ"""
+    g = pose.endswith("_g")
+    pose = pose.replace("_g", "")
     im = Image.new("RGBA", (1000 * SS, 1500 * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     shirt, pants = (130, 190, 230), (120, 96, 80)
@@ -316,12 +499,21 @@ def husband(pose, m):
         for sx in (-1, 1):
             L(d, [(hx + sx * 60, ey - 35), (hx + sx * 130, ey), (hx + sx * 60, ey + 30)], 13)
         mk = "open"
+    # メガネ(丸ぶち)
+    for sx in (-1, 1):
+        gx = hx + sx * 98
+        E(d, [gx - 68, ey - 62, gx + 68, ey + 62], None, 12)
+        A(d, [gx - 48, ey - 44, gx + 10, ey + 10], 200, 250, 7, (255, 255, 255))   # レンズの光
+        L(d, [(hx + sx * 166, ey - 10), (hx + sx * 262, ey - 30)], 11)            # つる
+    A(d, [hx - 34, ey - 22, hx + 34, ey + 14], 200, 340, 11)                      # ブリッジ
     # 鼻
     A(d, [hx - 22, ey + 40, hx + 22, ey + 85], 300, 60 + 360, 9)
     # 口
     my = hy + 175
     st = m if pose != "shout" else max(1, m) + (1 if m else 0)
     mouth(d, hx, my, 52 if pose != "shout" else 70, min(st, 2), mk)
+    if g:
+        gekiga_husband(im, d, m)
     # 腕(前)
     if pose == "pour":       # ケトルを持つ
         P(d, [(905, 790), (995, 690), (985, 680), (890, 760)], (190, 196, 210), 8)   # 注ぎ口
@@ -347,7 +539,9 @@ def husband(pose, m):
 
 
 def wife(pose, m):
-    """奥さん:もこもこのパーマ・エプロン。"""
+    """奥さん:もこもこのパーマ・エプロン。pose が _g で終わると顔だけ劇画タッチ"""
+    g = pose.endswith("_g")
+    pose = pose.replace("_g", "")
     im = Image.new("RGBA", (1000 * SS, 1500 * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     dress, apron, hair = (236, 130, 150), (255, 248, 236), (150, 92, 60)
@@ -402,6 +596,8 @@ def wife(pose, m):
     my = hy + 175
     st = m if pose != "shout" else min(2, m + 1)
     mouth(d, hx, my, 46 if pose != "shout" else 62, st, mk)
+    if g:
+        gekiga_wife(im, d, m)
     if pose == "sus":      # 指さし
         oline(d, [(670, 900), (720, 1020), (640, 1040)], 66, dress)
         hand(d, 620, 1040, 32)
@@ -642,11 +838,8 @@ def draw(cut, t):
         if it["kind"] == "voice" and it["cap"] and cut["bg"] not in ("burst", "end"):
             if it["t"] - 0.05 <= t <= it["t"] + len(it["audio"]) / SR + 0.25:
                 col = SPEAKER[it["who"]]
-                name = "旦那" if it["who"] == "夫" else "奥さん"
                 lines = [x for part in it["cap"].split("\n") for x in wrap(d, part, 62, 980)]
                 y0 = 1560 - (len(lines) - 1) * 44
-                d.rounded_rectangle([60, y0 - 130, 280, y0 - 60], radius=35, fill=col, outline=(255, 255, 255), width=6)
-                d.text((170, y0 - 95), name, font=font(44), fill=(255, 255, 255), anchor="mm")
                 for i, ln in enumerate(lines):
                     d.text((W / 2, y0 + i * 88), ln, font=font(62), fill=(255, 255, 255), anchor="mm", stroke_width=10, stroke_fill=col)
     return im.convert("RGB")
