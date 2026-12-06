@@ -927,10 +927,23 @@ VOICE_FIX = [
 ]
 
 
+def ten_kana(n):
+    """点数の読み方:150点=ひゃくごじってん、8点=はってん、1点=いってん(魅力度の回と同じ、かなで送る)。"""
+    k = narrate.kana(n)
+    if n % 10 == 0 and n % 100 != 0:
+        k = k[:-3] + "じっ"
+    elif n % 10 == 1:
+        k = k[:-2] + "いっ"
+    elif n % 10 == 8:
+        k = k[:-2] + "はっ"
+    return k + "てん"
+
+
 def voice_text(narr):
+    import re
     for a, b in VOICE_FIX:
         narr = narr.replace(a, b)
-    return narr
+    return re.sub(r"(\d+)点", lambda m: ten_kana(int(m.group(1))), narr)   # 総合ランキングの点数(2026-12-06 指摘)
 
 
 def main():
