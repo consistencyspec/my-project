@@ -80,7 +80,11 @@ CUTS = [
     dict(bg="end", cast=[], events=[
         (0.1, "sfx", ("jingle", None, 0, 0)),
         (0.45, "voice", ("妻", "答えは本編で！", "答えは、ほんぺんで！")),
-    ], tail=1.6),
+        ("+0.12", "voice", ("妻", "下のリンクからどうぞ！", "したのリンクから、どうぞ！")),
+        ("+0.0", "sfx", ("pikon", None, 0, 0)),
+        ("+0.55", "sfx", ("pikon", None, 0, 0)),
+        ("+0.55", "sfx", ("pikon", None, 0, 0)),
+    ], tail=1.2),
 ]
 
 
@@ -178,6 +182,10 @@ def sfx(name):
         for f in (262, 330, 392, 523):
             a += tone(f, 0.9, 0.3, "bell", 0.16)
         return a.astype("float32")
+    if name == "pikon":       # ピコン(矢印が弾む)
+        out = tone(1319, 0.25, 0.06, "bell", 0.22)
+        mix_at(out, tone(1760, 0.2, 0.05, "bell", 0.18), 0.06)
+        return out
     if name == "jingle":      # しめのジングル
         out = np.zeros(int(1.6 * SR), "float32")
         for k, f in enumerate((523, 659, 784, 1047)):
@@ -755,15 +763,19 @@ def plan():
     """カットごとに音を並べ、長さと「音が鳴っている区間」を決める。"""
     cuts = []
     for cut in CUTS:
-        items, end = [], 0.0
+        items, end, last = [], 0.0, 0.0
         for t, kind, val in cut["events"]:
+            if isinstance(t, str):   # "+秒" = ひとつ前の声の終わり(効果音なら、ひとつ前の効果音の始まり)からの秒数
+                t = last + float(t)
             if kind == "voice":
                 a = voice(val[0], val[2])
                 items.append(dict(t=t, kind="voice", who=val[0], cap=val[1], audio=a))
+                last = t + len(a) / SR
                 end = max(end, t + len(a) / SR)
             elif kind == "sfx":
                 a = sfx(val[0])
                 items.append(dict(t=t, kind="sfx", name=val[0], word=val[1], x=val[2], y=val[3], audio=a))
+                last = t
                 end = max(end, t + min(len(a) / SR, 0.9))
             else:
                 items.append(dict(t=t, kind="title", text=val))
@@ -833,7 +845,7 @@ def draw(cut, t):
         if k > 0:
             outlined(d, (W / 2 + shake, 330), "どっちなんだよ！", max(10, int(128 * k)), (230, 60, 70), (255, 255, 255), 14, rot=4, base=im)
     if cut["bg"] == "end":
-        end_text(im, d, t)
+        end_text(im, d, t, cut)
     # 字幕(話している間だけ)
     for it in cut["items"]:
         if it["kind"] == "voice" and it["cap"] and cut["bg"] not in ("burst", "end"):
@@ -846,25 +858,38 @@ def draw(cut, t):
     return im.convert("RGB")
 
 
-def end_text(im, d, t):
+def end_text(im, d, t, cut):
+    """しめ:題名 → 二人 →「下のリンクから本編へ」と、画面下の関連動画のリンクを矢印で指す。
+    矢印は「ピコン」の音に合わせて弾む。ショートの画面下(1500より下)はタイトルなどが重なるので、文字は上に置く。"""
     gold, white = (232, 190, 92), (255, 255, 255)
     k1 = out_back((t - 0.1) / 0.35)
     if k1 > 0:
-        d.text((W / 2, 230), "新常識クロニクル", font=font(max(10, int(64 * k1))), fill=gold, anchor="mm")
-        d.text((W / 2, 420), "コーヒーは結局", font=font(max(10, int(128 * k1))), fill=white, anchor="mm")
-        d.text((W / 2, 600), "体にいい？悪い？", font=font(max(10, int(118 * k1))), fill=(240, 128, 40), anchor="mm")
-    # 二人のミニキャラ(声に合わせて弾む)
+        d.text((W / 2, 200), "新常識クロニクル", font=font(max(10, int(60 * k1))), fill=gold, anchor="mm")
+        d.text((W / 2, 370), "コーヒーは結局", font=font(max(10, int(128 * k1))), fill=white, anchor="mm")
+        d.text((W / 2, 545), "体にいい？悪い？", font=font(max(10, int(118 * k1))), fill=(240, 128, 40), anchor="mm")
     for who, pose, x in (("夫", "doubt", 300), ("妻", "angry", 780)):
-        sp = sprite(who, pose, 0, 0.5)
-        im.alpha_composite(sp, (int(x - sp.width / 2), int(1450 - sp.height)))
-    d.rectangle([0, 1420, W, 1460], fill=(27, 36, 58))
-    k2 = out_back((t - 0.45) / 0.35)
+        sp = sprite(who, pose, 0, 0.4)
+        im.alpha_composite(sp, (int(x - sp.width / 2), int(1185 - sp.height)))
+    d.rectangle([0, 1160, W, 1195], fill=(27, 36, 58))
+    voices = [it for it in cut["items"] if it["kind"] == "voice"]
+    pikons = [it["t"] for it in cut["items"] if it["kind"] == "sfx" and it["name"] == "pikon"]
+    k2 = out_back((t - voices[0]["t"]) / 0.3)
     if k2 > 0:
-        s = 0.6 + 0.4 * k2
-        d.rounded_rectangle([W / 2 - 380 * s, 1600 - 75 * s, W / 2 + 380 * s, 1600 + 75 * s], radius=int(75 * s), fill=(220, 40, 40),
+        d.text((W / 2, 1270), "答えは本編で！", font=font(max(10, int(96 * k2))), fill=white, anchor="mm")
+    k3 = out_back((t - voices[1]["t"]) / 0.3)
+    if k3 > 0:
+        s = 0.6 + 0.4 * k3
+        d.rounded_rectangle([W / 2 - 400 * s, 1395 - 70 * s, W / 2 + 400 * s, 1395 + 70 * s], radius=int(70 * s), fill=(220, 40, 40),
                             outline=white, width=8)
-        d.text((W / 2, 1600), "答えは本編で ▶", font=font(int(80 * s)), fill=white, anchor="mm")
-        d.text((W / 2, 1760), "研究の歴史30年を、データでたどります", font=font(40, False), fill=(210, 215, 230), anchor="mm")
+        d.text((W / 2, 1395), "下のリンクから本編へ", font=font(int(70 * s)), fill=white, anchor="mm")
+    if pikons and t >= pikons[0]:
+        last = max(p for p in pikons if p <= t)
+        k = t - last
+        bounce = 34 * math.exp(-k * 7) * abs(math.sin(k * 16)) if k < 0.6 else 0
+        ax, ay = 250, 1490 + bounce   # 矢印(左下の関連動画のリンクの方へ)
+        pts = [(ax - 28, ay), (ax + 28, ay), (ax + 28, ay + 40), (ax + 62, ay + 40), (ax, ay + 100), (ax - 62, ay + 40), (ax - 28, ay + 40)]
+        d.polygon(pts, fill=(255, 220, 70), outline=white)
+        d.line(pts + [pts[0]], fill=white, width=6)
 
 
 def bubble(im, d, box, tail, txt, size, col):
