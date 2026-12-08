@@ -92,7 +92,9 @@ def tp_jam(d):
 
 
 def tp_next(d):
-    text(d, (W / 2, 690), "サウナ大国フィンランドの研究から", 52, INK, anchor="mm")
+    text(d, (W / 2, 640), "魅力度調査", 60, BAD, anchor="mm")
+    text(d, (W / 2, 730), "×", 60, INK, anchor="mm")
+    text(d, (W / 2, 820), "幸福度", 60, GOOD, anchor="mm")
 
 
 def tp_outro(d):
@@ -171,7 +173,7 @@ def plan():
         still(telop("jam", "番外編", "1993年のゲーム「NBAジャム」", tp_jam, "3本続けて決めると、ボールが燃える", TRIM)),  # 28
         still(S("90_verdict.png")),                                                        # 29 結果
         still(S("91_summary.png")),                                                        # 30 まとめ
-        still(telop("next", "次回予告", "サウナは長生きのもと？", tp_next, tag_color=BAD)),   # 31
+        still(telop("next", "次回予告", "魅力度ワースト県の仁義なき戦い", tp_next, "2つの観点から鋭く分析", BAD)),   # 31
         still(telop("outro", "新常識クロニクル", "ご視聴ありがとうございました", tp_outro, tag_color=TRIM)),  # 32
     ]
 
