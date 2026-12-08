@@ -51,6 +51,7 @@ narrate.MM_DICT += [
 ]
 # 2026-12-08 指摘:「派」は漢字のまま送る(辞書でかなの「は」にすると助詞の「わ」と読まれる)。
 # 年号は漢数字で送る(1985年 → 千九百八十五年。新しい回の決まり)
+narrate.TEXT_READ += [("得を", "とくを"), ("得は", "とくは")]   # 2026-12-08 指摘:「得」は「とく」(「え」と読まれた)
 narrate.TEXT_READ += [("表", "おもて")]   # この回の「表」はすべてコインの「おもて」
 narrate.TEXT_READ += [(f"{y}年", narrate.kanji_num(y) + "年") for y in range(1900, 2031)][::-1]
 
@@ -98,6 +99,10 @@ def main():
             extra = voice_check.extra_sound(a, narrate.RATE)
             if extra:
                 probs.append(f"最後に余計な音({extra[0]:.1f}秒)")
+            if "得" in narr:   # 「得(とく)」が「絵(え)」と読まれていないか
+                heard = voice_check.transcribe(a, narrate.RATE) or ""
+                if sum(heard.count(w) for w in ("得", "とく", "トク", "徳", "特")) < narr.count("得"):
+                    probs.append(f"「得」が「とく」と聞こえない:{heard}")
             if not probs:
                 break
             print(f"  ! {i:02d} {name}: {probs[0][:80]} → 作り直し {n + 1}/3", flush=True)
