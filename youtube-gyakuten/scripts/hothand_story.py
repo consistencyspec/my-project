@@ -139,6 +139,34 @@ def seats(year, headline, before, after):
     return (lambda t: parliament_frame(year, headline, before, after, min(t, 2.6))), 2.6
 
 
+def _scene_len(n):
+    v, _ = sf.read(glob.glob(os.path.join(VOICES, f"{n:02d}_*.wav"))[0], dtype="float32")
+    return v, len(v) / RATE
+
+
+_COIN = {}
+
+
+def _coin_cues():
+    if not _COIN:
+        import hothand_coin_motion as cm
+        sw = glob.glob(os.path.join(VOICES, "16_*.wav"))[0]
+        ww = glob.glob(os.path.join(VOICES, "17_*.wav"))[0]
+        _COIN["spain"], _COIN["why"] = cm.plan_cues(sw, ww, LEAD, _scene_len(16)[1], _scene_len(17)[1])
+        _COIN["cm"] = cm
+    return _COIN
+
+
+def coin_spain():
+    c = _coin_cues()
+    return c["cm"].spain_frame_fn(c["spain"]), LEAD + _scene_len(16)[1] + TAIL
+
+
+def coin_why():
+    c = _coin_cues()
+    return c["cm"].why_frame_fn(c["why"]), c["why"]["lines"][2] + 0.5
+
+
 def plan():
     S = lambda n: os.path.join(SLIDES, n)  # noqa: E731
     os.makedirs(TELOP, exist_ok=True)
@@ -158,8 +186,8 @@ def plan():
         still(S("06_0_theory.png")),                                                       # 13 第3話
         card("1985", 0.0, 1.8),                                                            # 14
         card("1985", 1.8),                                                                 # 15
-        two_stills(S("07_0a_coin_rule.png"), S("07_0b_coin_table.png"), 13.0),             # 16 スペイン
-        still(S("07_0c_coin_why.png")),                                                    # 17 なぜ？
+        coin_spain(),                                                                      # 16 スペイン(モーション)
+        coin_why(),                                                                        # 17 なぜ？(モーション)
         card("2015"),                                                                      # 18
         still(telop("ch4", "第4話", "スポーツの作戦", tp_sports, "ホットハンドを使うと、試合で勝てる？", GOOD)),  # 19
         card("2012"),                                                                      # 20
