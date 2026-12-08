@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 import numpy as np
+import scipy.signal as ss
 import soundfile as sf
 from PIL import Image, ImageDraw
 
@@ -174,7 +175,25 @@ def voice(narr):
             break
         print(f"  ! {narr[:16]}…: {probs[0][:70]} → 作り直し {n + 1}/3", flush=True)
         a, _ = hv.voice(narr, fresh=True)
-    return a
+    return trim_tail(narr, a)
+
+
+def trim_tail(narr, a):
+    """最後の言葉(句点の前の数文字)より後ろに声が入っていたら、そこで切る(「はぁ」などの変な声対策)。"""
+    import re
+    m = voice_check._load()
+    segs, _ = m.transcribe(ss.resample_poly(a, 16000, RATE), language="ja", beam_size=5, word_timestamps=True)
+    words = [w for s in segs for w in s.words]
+    key = re.sub(r"[、。！？!?\s]", "", narr)[-2:]   # 例:「本編で。」→「編で」
+    ends = [w.end for i, w in enumerate(words) if key in "".join(x.word for x in words[max(0, i - 2): i + 1]).replace(" ", "")]
+    if not ends or ends[-1] >= words[-1].end - 0.05:
+        return a
+    cut = int((ends[-1] + 0.12) * RATE)
+    print(f"  ✂ 最後の言葉のあとの音を切りました({ends[-1]:.2f}秒以降)", flush=True)
+    fade = min(int(0.08 * RATE), len(a) - cut)
+    b = a[:cut].copy()
+    b[-fade:] *= np.linspace(1, 0, fade)
+    return b
 
 
 def main():
