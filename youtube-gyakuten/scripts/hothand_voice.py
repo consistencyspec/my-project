@@ -90,9 +90,9 @@ def main():
             a, _ = sf.read(kept[0], dtype="float32")
             probs_check = False
         else:
+            a, path = voice(narr, fresh=i in fresh)   # 作れてから古い声を消す(残高切れなどで失敗しても前の声が残る)
             for k in kept:
                 os.remove(k)
-            a, path = voice(narr, fresh=i in fresh)
             probs_check = True
         for n in range(3 if probs_check else 0):   # 聞き取りチェック(読み間違い・余計な音)
             probs = voice_check.problems(narr, a, narrate.RATE)
