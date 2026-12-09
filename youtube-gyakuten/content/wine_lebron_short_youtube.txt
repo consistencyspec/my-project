@@ -22,7 +22,7 @@ NBAのレブロン・ジェームズ選手は、2021年に「ワインはほぼ�
 #Shorts #レブロン #NBA #赤ワイン #健康 #新常識クロニクル
 
 ■ 投稿の設定(説明欄には貼らない)
-・動画:output/wine_lebron_short/wine_lebron_short.mp4(縦・51秒)。作り方は .venv/bin/python scripts/wine_lebron_short.py
+・動画:output/wine_lebron_short/wine_lebron_short.mp4(縦・52秒)。作り方は .venv/bin/python scripts/wine_lebron_short.py
 ・表紙:動画の冒頭0.5秒に縦サムネイル(output/thumbnails/wine_lebron_short.png)を入れてある。スマホの YouTube アプリで、いちばん最初のコマを選ぶ
 ・「改変または合成されたコンテンツ」:はい(合成音声)
 ・関連動画:本編を公開したら、ショートの「関連動画」に本編を設定する
