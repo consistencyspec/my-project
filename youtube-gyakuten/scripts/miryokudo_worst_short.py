@@ -46,8 +46,8 @@ SCENES = [
     ("question", "幸福度を掛け合わせて、真のワーストを考えると、1位は、意外な県でした。"),
     ("end", "答えは、本編で。"),
 ]
-# 年号「2012年」は「とし」と読まれやすいので、本編と同じく ひらがなで送る
-wv.SCENE_FIX.append(("群馬が最下位", [("2012年", "にせんじゅうにねん")]))
+# 年号「2012年」は「二千十二」と「年」の間をごく短くして送る(聞き比べて選んだ声を使う)
+wv.SCENE_FIX.append(("群馬が最下位", [("2012年", "二千十二<#0.002#>年")]))   # 2026-12-10 聞き比べで決定
 
 # 魅力度ランキング(43位以下)。まとめサイトの表のまま(同じ順位が2県・抜けている順位がある年もある)
 RANKS = {
@@ -261,6 +261,7 @@ def cover(path):
 
 
 BASE = None
+APPROVED = {"board1"}   # 聞き比べて選んでもらった声。作り直さない
 
 
 def voice(narr, fresh=False):
@@ -274,8 +275,10 @@ def voice(narr, fresh=False):
 
 
 def good_voice(i, narr):
-    """読み間違い・余計な音がなくなるまで作り直す(5回まで)。"""
+    """読み間違い・余計な音がなくなるまで作り直す(5回まで)。聞き比べて選んだ声(APPROVED)はそのまま使う。"""
     v, path = voice(narr)
+    if SCENES[i][0] in APPROVED:
+        return v
     for _ in range(5):
         probs = voice_check.problems(narr, v, RATE)
         tail = voice_check.extra_sound(v, RATE)
