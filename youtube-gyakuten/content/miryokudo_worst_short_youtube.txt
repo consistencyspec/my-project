@@ -22,7 +22,7 @@
 #Shorts #都道府県魅力度ランキング #魅力度ランキング #幸福度 #新常識クロニクル
 
 ■ 投稿の設定(説明欄には貼らない)
-・動画:output/miryokudo_worst_short/miryokudo_worst_short.mp4(縦・約41秒)。作り方は .venv/bin/python scripts/miryokudo_worst_short.py
+・動画:output/miryokudo_worst_short/miryokudo_worst_short.mp4(縦・約42秒)。作り方は .venv/bin/python scripts/miryokudo_worst_short.py
 ・表紙:動画の冒頭0.5秒に縦サムネイル(output/thumbnails/miryokudo_worst_short.png)を入れてある。スマホの YouTube アプリで、いちばん最初のコマを選ぶ
 ・「改変または合成されたコンテンツ」:はい(合成音声)
 ・関連動画:本編を公開したら、ショートの「関連動画」に本編を設定する
