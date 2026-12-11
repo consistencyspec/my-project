@@ -260,7 +260,7 @@ class Site:
 <p>種類や個数を選ぶ商品、量が読み取れない商品は、計算を間違えないように外しています。品質や使い心地の評価ではないので、レビューもあわせて確かめてください。</p>
 <p class="sign">運営 {e(self.c['operator_name'])}</p>
 </section>"""
-        title = f"単価でえらぶ日用品【{self.year}年】水・おむつ・トイレットペーパーを1枚・1Lあたりで比較"
+        title = f"単価でえらぶ日用品【{self.year}年】水・おむつ・お米・トイレットペーパーの相場を1枚・1Lあたりで比較"
         desc = "楽天市場の日用品を送料込みの値段で集め、1枚・1L・1kgあたりの単価が安い順に毎朝更新。水、おむつ、おしりふき、トイレットペーパー、お米など。"
         return self.layout("/", title, desc, body)
 
@@ -273,8 +273,8 @@ class Site:
         unit_note = f"<li>{e(cat['unit_note'])}</li>" if cat.get("unit_note") else ""
         others = "".join(f'<a href="/{s}/">{e(c["title"])}</a>' for s, (c, _) in self.results.items() if s != cat["slug"])
         body = f"""<nav class="crumbs">{crumbs}</nav>
-<h1 class="ch1"><small>{e(self.updated_day)}の</small>{e(name)}<br>単価ランキング</h1>
-<p class="verdict">{e(per)}あたり、ふつうは<b>{yen_unit(typical)}円</b>前後。<br>
+<h1 class="ch1"><small>{e(self.updated_day)}の</small>{e(name)}の相場と<br>安い順ランキング</h1>
+<p class="verdict">{e(per)}あたりの相場は<b>{yen_unit(typical)}円</b>前後。<br>
 いちばん安いのは<b class="red">{yen_unit(top.unit_price)}円</b>です。<small>(送料込みの{len(ranked)}件を比較)</small></p>
 <p class="lead">{e(intro)}</p>
 {extra}
@@ -292,8 +292,8 @@ class Site:
 </ul>
 </section>
 <p class="pager">ほかの日用品：{others}</p>"""
-        title = f"{name}の単価ランキング【{self.year}年】送料込み・{per}あたりで比較"
-        desc = (f"楽天市場の{name}を送料込みの値段で集め、{per}あたりの値段で比較。ふつうは{yen_unit(typical)}円、"
+        title = f"{name}の相場と安い順｜{per}あたりの価格を送料込みで比較【{self.year}年】"
+        desc = (f"楽天市場の{name}を送料込みで集め、{per}あたりの相場と値段を比較。相場は{yen_unit(typical)}円前後、"
                 f"いちばん安いのは{yen_unit(top.unit_price)}円。毎朝更新。")
         return self.layout(path, title, desc, body, current=current)
 
