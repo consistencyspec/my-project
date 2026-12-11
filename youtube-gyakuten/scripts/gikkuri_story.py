@@ -800,6 +800,51 @@ def verdict(narr):
     return Scene(make)
 
 
+def first_aid(narr):
+    """なったばかりのときの対処(2026-12-11 追加)。4つの手順が順に出る。"""
+    def make(alen, lead):
+        steps = [("横向き", "いちばん楽な姿勢で休む", "横向きで膝を曲げる など", "pose"),
+                 ("最初の", "最初の1〜2日は無理しない", "動けなくても大丈夫", "rest"),
+                 ("痛み止め", "痛み止めも選択肢", "薬局で相談して市販薬を", "pill"),
+                 ("少し動ける", "動けるようになったら少しずつ", "トイレ・家の中を歩く", "walk")]
+        ts = [at(narr, w, alen) for w, *_ in steps]
+        t_end = at(narr, "寝たきり", alen)
+
+        def frame(t):
+            im, d = base("⑤ なったばかりのときは？")
+            for i, ((_, h, sub, ic), t0) in enumerate(zip(steps, ts)):
+                def draw(ld, i=i, h=h, sub=sub, ic=ic):
+                    y = 140 + i * 185
+                    ld.rounded_rectangle([140, y, 1780, y + 160], radius=30, fill=(250, 248, 244))
+                    ld.ellipse([170, y + 30, 270, y + 130], fill=MOVE if i == 3 else HOT)
+                    text(ld, (220, y + 80), str(i + 1), 56, WHITE, anchor="mm")
+                    cx, cy = 400, y + 80
+                    if ic == "pose":   # 横向きで膝を曲げて寝る人
+                        ld.ellipse([cx - 95, cy - 30, cx - 45, cy + 20], fill=(214, 228, 250), outline=INK, width=6)
+                        line(ld, [(cx - 45, cy), (cx + 20, cy + 10), (cx + 50, cy - 25), (cx + 85, cy + 15)], INK, 12)
+                        line(ld, [(cx - 110, cy + 40), (cx + 100, cy + 40)], REST, 10)
+                    elif ic == "rest":
+                        bed(ld, cx, cy - 10, 70)
+                    elif ic == "pill":
+                        ld.rounded_rectangle([cx - 70, cy - 28, cx + 70, cy + 28], radius=28, fill=WHITE, outline=INK, width=6)
+                        ld.rounded_rectangle([cx - 70, cy - 28, cx, cy + 28], radius=28, fill=(120, 170, 230), outline=INK, width=6)
+                    else:   # 足あと
+                        for j, (fx, fy) in enumerate([(-70, 25), (-20, -20), (30, 25), (80, -20)]):
+                            ld.ellipse([cx + fx - 18, cy + fy - 28, cx + fx + 18, cy + fy + 28], fill=MOVE)
+                    text(ld, (520, y + 60), h, fit(ld, h, 56, 1220), INK, anchor="lm")
+                    text(ld, (520, y + 122), sub, 34, SUB, heavy=False, anchor="lm")
+                pop(im, t, t0, draw)
+            k = popk(t, t_end)
+            if k > 0:
+                lay = blank()
+                ld = ImageDraw.Draw(lay)
+                pill(ld, W / 2, 1000, "寝たきりを続けないことが、早く治るこつ", MOVE, size=46)
+                paste_scaled(im, lay, k)
+            return im.convert("RGB")
+        return frame, t_end + 0.8
+    return Scene(make)
+
+
 def practice(narr):
     def make(alen, lead):
         tiles = [("温めるなら", "腰を温める", "カイロ・温熱シート・お風呂", HOT, "heat"),
@@ -961,8 +1006,8 @@ def build(sc):
     S = [hook(n[0]), title(n[1]), rules(n[2]), gikku(n[3]), origin(n[4]), nonspecific(n[5]), inflammation(n[6]),
          cycle(n[7]), two_sides(n[8])]
     S += [event_scene(n[9 + i], i) for i in range(len(EVENTS))]
-    S += [evidence(n[20]), why_heat(n[21]), verdict(n[22]), practice(n[23]), redflags(n[24]), summary(n[25]),
-          next_ep(n[26]), outro(n[27])]
+    S += [evidence(n[20]), why_heat(n[21]), verdict(n[22]), first_aid(n[23]), practice(n[24]), redflags(n[25]),
+          summary(n[26]), next_ep(n[27]), outro(n[28])]
     assert len(S) == len(sc), (len(S), len(sc))
     return S
 
