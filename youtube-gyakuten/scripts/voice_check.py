@@ -128,3 +128,21 @@ def extra_sound(audio, rate):
     if len(tail) and tail.max() > TAIL_RMS:
         return float(t[t > words[-1].end + 0.15][tail.argmax()]), float(tail.max())
     return None
+
+
+def reading_check(audio, rate, good, bad, start=0.0, sec=3.4):
+    """読みの聞き分け(2026-12-11)。正しい読み good と間違った読み bad をひらがなで両方 Whisper に渡し、
+    声の start 秒から sec 秒を書き起こす。bad と聞こえたら問題の文を返す(ないとき・調べられないときは None)。
+    例:reading_check(a, RATE, "にせんななねん", "にせんななとし") → 「とし」と読んだ声を見つける。"""
+    m = _load()
+    if not m:
+        return None
+    import scipy.signal as ss
+    a = audio[int(start * rate): int((start + sec) * rate)]
+    a16 = ss.resample_poly(a, 16000, rate) if rate != 16000 else a
+    segs, _ = m.transcribe(a16, language="ja", beam_size=5, temperature=0,
+                           initial_prompt=f"ひらがなでかきます。{good}。{bad}。")
+    heard = "".join(s.text for s in segs)
+    if good in heard:
+        return None
+    return f"「{good}」ではなく「{bad}」と聞こえる:{heard}" if bad in heard else None
