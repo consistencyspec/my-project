@@ -146,3 +146,36 @@ def reading_check(audio, rate, good, bad, start=0.0, sec=3.4):
     if good in heard:
         return None
     return f"「{good}」ではなく「{bad}」と聞こえる:{heard}" if bad in heard else None
+
+
+def silences(audio, rate, t0, t1, thr_db=-38, min_ms=15):
+    """t0〜t1 秒の中の無音を [(開始秒, 長さms)] で返す(5ms ごと・最大音量から thr_db 以下)。"""
+    import numpy as np
+    hop = int(rate * 0.005)
+    x = audio[int(t0 * rate):int(t1 * rate)]
+    e = np.array([np.sqrt(np.mean(x[i:i + hop] ** 2) + 1e-12) for i in range(0, len(x) - hop, hop)])
+    db = 20 * np.log10(e / (np.max(np.abs(audio)) + 1e-9))
+    out, i = [], 0
+    while i < len(db):
+        if db[i] < thr_db:
+            j = i
+            while j < len(db) and db[j] < thr_db:
+                j += 1
+            if (j - i) * 5 >= min_ms:
+                out.append((round(t0 + i * 0.005, 3), (j - i) * 5))
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def close_gap(audio, rate, start, ms, keep=0.01):
+    """start 秒から ms ミリ秒の無音を keep 秒に詰める(2026-12-12)。MiniMax の <#0.01#> は 0.3秒ほどの間になるので、
+    「ニセンナナ<#0.01#>ネン」の間などは、作ったあとで声そのものを詰める。詰めたら reading_check で読みを確かめ直す。"""
+    import numpy as np
+    s, e = int(start * rate), int((start + ms / 1000) * rate)
+    k, fade = int(keep * rate), int(0.004 * rate)
+    head, tail = audio[:s + k // 2].copy(), audio[e - k // 2:].copy()
+    tail[:fade] *= np.linspace(0, 1, fade)
+    head[-fade:] *= np.linspace(1, 0, fade)
+    return np.concatenate([head, tail])
