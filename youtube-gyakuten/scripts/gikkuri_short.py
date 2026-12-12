@@ -298,8 +298,15 @@ def fix_gap(kind, v):
     """era0:「千九百」と「七十年代」の間(0.3秒ほど)を 0.01秒に詰める。最初の 0.3〜1.6秒にある長い無音。"""
     if kind != "era0":
         return v
-    gs = [g for g in voice_check.silences(v, RATE, 0.3, 1.6, min_ms=150)]
-    return voice_check.close_gap(v, RATE, *gs[0]) if gs else v
+    gs = voice_check.silences(v, RATE, 0.3, 1.6, min_ms=150)
+    if gs:
+        v = voice_check.close_gap(v, RATE, *gs[0])
+        # 詰めたあとも前後に 50ms ほどの小さな無音が残ることがあるので、もう一度詰める
+        st = gs[0][0]
+        rest = [g for g in voice_check.silences(v, RATE, st - 0.15, st + 0.15, min_ms=30)]
+        if rest:
+            v = voice_check.close_gap(v, RATE, *rest[0])
+    return v
 
 
 def good_voice(i, kind, narr):
