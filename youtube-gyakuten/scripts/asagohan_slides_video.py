@@ -100,24 +100,45 @@ def page(deck, section):
             f"{css}</style></head><body>{section}</body></html>")
 
 
+NODE_SHOT = r"""
+const { chromium } = require('playwright');
+const [, , jobFile, fps, n] = process.argv;
+(async () => {
+  const jobs = JSON.parse(require('fs').readFileSync(jobFile, 'utf8'));
+  const b = await chromium.launch();
+  const pg = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  for (const j of jobs) {
+    await pg.goto('file://' + j.html, { waitUntil: 'networkidle' });
+    await pg.evaluate(() => document.fonts.ready);
+    await pg.evaluate(() => document.getAnimations().forEach(a => a.pause()));
+    for (let i = 0; i < +n; i++) {
+      await pg.evaluate(t => document.getAnimations().forEach(a => a.currentTime = t), i * 1000 / +fps);
+      await pg.screenshot({ path: `${j.dir}/${String(i).padStart(3, '0')}.png` });
+    }
+    console.log('絵', j.id);
+  }
+  await b.close();
+})();
+"""
+
+
 def frames(deck, sl):
-    from playwright.sync_api import sync_playwright
+    """スライドの絵(動きのコマ)を作る。Chromium は Node の Playwright で動かす(venv に Playwright がないため)。"""
     n = int(ANIM * FPS)
-    with sync_playwright() as pw:
-        b = pw.chromium.launch()
-        pg = b.new_page(viewport={"width": 1920, "height": 1080})
-        for sid, src, _ in sl:
-            d = os.path.join(OUT, "frames", sid)
-            shutil.rmtree(d, ignore_errors=True)
-            os.makedirs(d)
-            pg.set_content(page(deck, src), wait_until="networkidle")
-            pg.evaluate("document.fonts.ready")
-            pg.evaluate("document.getAnimations().forEach(a => a.pause())")
-            for i in range(n):
-                pg.evaluate(f"document.getAnimations().forEach(a => a.currentTime = {i * 1000 / FPS})")
-                pg.screenshot(path=os.path.join(d, f"{i:03d}.png"))
-            print("絵", sid, flush=True)
-        b.close()
+    jobs = []
+    for sid, src, _ in sl:
+        d = os.path.abspath(os.path.join(OUT, "frames", sid))
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+        h = os.path.join(d, "slide.html")
+        open(h, "w", encoding="utf-8").write(page(deck, src))
+        jobs.append({"id": sid, "html": h, "dir": d})
+    job = os.path.abspath(os.path.join(OUT, "frames", "jobs.json"))
+    json.dump(jobs, open(job, "w"))
+    js = os.path.abspath(os.path.join(OUT, "frames", "shot.js"))
+    open(js, "w").write(NODE_SHOT)
+    subprocess.run(["node", js, job, str(FPS), str(n)], check=True,
+                   env={**os.environ, "NODE_PATH": "/opt/node-tools/node_modules"})
 
 
 def voice(narr, fresh=False):
