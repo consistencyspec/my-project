@@ -309,7 +309,7 @@ def voice(narr, fresh=False, tag=""):
 
 # 2026-12-14 指摘の読みを直した場面:A/B/C を作って聞き比べてもらう。PICK に選んだものを書く(書くまでは A)
 ABC = ["r1", "timeout", "r5", "r6", "action", "outro"]
-PICK = {}
+PICK = {"r1": "B"}   # 2026-12-15 指示
 
 
 def voices(sl):
