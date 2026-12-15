@@ -294,7 +294,7 @@ class Site:
             badge = f'<span class="rec r{rank}"><small>おすすめ</small>{rank}<small>位</small></span>'
         else:
             badge = f'<span class="no">{rank}</span>' if rank else ""
-        hot = f'<span class="hot">ふつうの{g.per10k / typical:.1f}倍</span>' if typical and g.per10k >= typical * 1.2 else ""
+        hot = f'<span class="hot">相場の{g.per10k / typical:.1f}倍</span>' if typical and g.per10k >= typical * 1.2 else ""
         per_unit = round(g.price_min / (g.amount / UNIT_DIV[family]))
         note = f'<p class="meta">{e(g.note)}</p>' if g.note else ""
         cls = "it compact" if compact else "it"
@@ -401,8 +401,8 @@ class Site:
 <h2 class="hd"><span>品目ごとの上位3つ</span><small>寄付額{man(amount)}以内</small></h2>
 {''.join(genre_secs)}
 <p class="pager">ほかの予算：{others}</p>"""
-        title = f"ふるさと納税 {man(amount)}でいちばん届く返礼品【{self.year}年】予算別おすすめ"
-        desc = f"寄付額{man(amount)}以内で、量がいちばん多く届く楽天ふるさと納税の返礼品を品目別に。組み合わせ例つき・毎朝更新。"
+        title = f"ふるさと納税 {man(amount)}のおすすめ返礼品｜量が多い順と組み合わせ例【{self.year}年】"
+        desc = f"ふるさと納税{man(amount)}で何がおすすめ？寄付額{man(amount)}以内で量がいちばん多く届く楽天ふるさと納税の返礼品を品目別に。組み合わせ例つき・毎朝更新。"
         return self.layout(f"/{b['slug']}/", title, desc, body, current=b["slug"])
 
     def category(self, slug):
@@ -425,8 +425,8 @@ class Site:
                                  f'<span class="bb-v"><b>{num(g.per10k, family)}</b>{e(unit)}</span>{more}</li>')
         unit_note = f"<li>{e(cat['unit_note'])}</li>" if cat.get("unit_note") else ""
         body = f"""<nav class="crumbs"><a href="/">トップ</a> ／ {e(cat['title'])}</nav>
-<h1 class="gh1">ふるさと納税の{e(cat['title'])}<br><small>1万円でどれだけ届く？【{self.year}年】</small></h1>
-<p class="verdict">1万円で届く{e(cat['short'])}は、ふつう<b>{num(typical, family)}{e(unit)}</b>前後。<br>
+<h1 class="gh1">ふるさと納税の{e(cat['title'])} おすすめ<br><small>1万円あたりの量で選ぶコスパランキング【{self.year}年】</small></h1>
+<p class="verdict">1万円で届く{e(cat['short'])}の相場は<b>{num(typical, family)}{e(unit)}</b>前後。<br>
 いちばん多いのは<b class="red">{num(top.per10k, family)}{e(unit)}</b>({e(top.shop)})です。</p>
 <p class="lead">{e(cat['intro'])}</p>
 {self.deadline()}
@@ -446,13 +446,13 @@ class Site:
 <section class="memo">
 <h2 class="hd"><span>数え方</span></h2>
 <ul>
-<li>1万円あたりの量＝商品名の量÷寄付額×10,000。「ふつう」は、ランキングに入った返礼品の真ん中の値です。</li>
+<li>1万円あたりの量＝商品名の量÷寄付額×10,000。「相場」は、ランキングに入った返礼品の真ん中の値です。</li>
 {unit_note}
 <li>「約5kg」のような表記は、書かれた数字のまま数えています。</li>
 </ul>
 </section>"""
-        title = f"ふるさと納税 {cat['title']}のコスパランキング【{self.year}年】1万円で{num(top.per10k, family)}{unit}届くのは？"
-        desc = (f"楽天ふるさと納税の{cat['title']}を、1万円で届く量で比較。ふつうは{num(typical, family)}{unit}、"
+        title = f"ふるさと納税 {cat['title']}のおすすめ｜コスパ(1万円あたりの量)ランキング【{self.year}年】"
+        desc = (f"楽天ふるさと納税の{cat['title']}のおすすめを、1万円で届く量(コスパ)で比較。相場は1万円で{num(typical, family)}{unit}、"
                 f"いちばん多いのは{num(top.per10k, family)}{unit}。予算別の1位つき・毎朝更新。")
         return self.layout(f"/{slug}/", title, desc, body, current=slug)
 
@@ -468,7 +468,7 @@ class Site:
                            for bs, (bb, _) in self.genre_budgets[slug].items() if bs != b["slug"])
         siblings = f'<p class="pager">ほかの予算の{e(cat["short"])}：{siblings}<a href="/{slug}/">上限なし</a></p>'
         body = f"""<nav class="crumbs"><a href="/">トップ</a> ／ <a href="/{slug}/">{e(cat['title'])}</a> ／ {man(amount)}以内</nav>
-<h1 class="gh1">ふるさと納税の{e(cat['title'])}<br><small>寄付額{man(amount)}以内で選ぶなら【{self.year}年】</small></h1>
+<h1 class="gh1">ふるさと納税の{e(cat['title'])} {man(amount)}以内のおすすめ<br><small>1万円あたりの量が多い順【{self.year}年】</small></h1>
 <p class="verdict">寄付額{man(amount)}以内で選べる{e(cat['short'])}は<b>{len(pool)}</b>件。<br>
 1万円あたりいちばん多いのは<b class="red">{num(top.per10k, family)}{e(unit)}</b>({e(top.shop)}・寄付額{yen(top.price_min)}で{e(top.amount_text)})です。</p>
 <p class="lead">{e(cat['intro'])}</p>
@@ -478,7 +478,7 @@ class Site:
 {self.embed_section(slug)}
 {siblings}
 <p class="pager"><a href="/{b['slug']}/">{man(amount)}で選べるほかの品目と、組み合わせ例を見る</a></p>"""
-        title = f"ふるさと納税 {cat['title']} {man(amount)}以内でいちばん届く返礼品【{self.year}年】"
+        title = f"ふるさと納税 {cat['title']} {man(amount)}以内のおすすめ｜量が多い順(コスパ)【{self.year}年】"
         desc = (f"寄付額{man(amount)}以内で選べる楽天ふるさと納税の{cat['title']}{len(pool)}件を、1万円あたりに届く量で比較。"
                 f"いちばん多いのは1万円で{num(top.per10k, family)}{unit}。毎朝更新。")
         return self.layout(f"/{slug}/{b['slug']}/", title, desc, body, current=slug)
