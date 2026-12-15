@@ -24,6 +24,8 @@ THUMB = "file://" + os.path.abspath(os.path.join(OUT, "..", "thumbnails", "asago
 TRACK = 9.2          # 1% = 9.2px(.track の幅 920px)
 # 年代はカタカナで送る(NEW_EPISODE.md 2026-12-15 の決まり)
 base.SCENE_FIX[0:0] = [("2000年代には", [("2000年代", "ニセンネンダイ")])]
+# 2026-12-15 指摘:ショートの「1917年」の読みが違う。A(カタカナ)・B(ひらがな)・C(漢数字+間)で A を選んでもらった
+base.SCENE_FIX[0:0] = [("始まりは1917年。「朝食", [("1917年", "センキュウヒャクジュウナナネン")])]
 
 SCORE = lambda pct: f"""<div class="score2"><div class="teams"><p class="team eat">食べる派</p><p class="team skip">抜いてOK派</p></div>
 <div class="track"><div class="sp" style="width:{round(pct * TRACK)}px"></div><div class="egg"><x-shape class="white" kind="ellipse" style="background:#FFFDF8"></x-shape><x-shape class="yolk" kind="ellipse" style="background:#F6C343"></x-shape></div></div></div>"""  # noqa: E731
