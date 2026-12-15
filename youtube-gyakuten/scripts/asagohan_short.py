@@ -1,7 +1,8 @@
 """朝ごはん100年バトル:受験生向けショート(1080x1920)。本編の答え(目的しだい・受験生は食べる派の判定勝ち)は出さない。
 
   .venv/bin/python scripts/asagohan_short.py --text   -> 送る文章だけ表示
-  .venv/bin/python scripts/asagohan_short.py          -> output/asagohan/asagohan_short.mp4
+  .venv/bin/python scripts/asagohan_short.py          -> output/asagohan/asagohan_short.mp4(冒頭0.5秒に表紙)
+  .venv/bin/python scripts/asagohan_short.py --cover  -> output/thumbnails/asagohan_short.png(縦サムネイル)だけ
 
 本編(scripts/asagohan_slides_video.py)と同じ声・読み方・効果音・動き(1つずつ出る・テープ・目玉焼きが転がる)。
 流れ:受験生への問いかけ → 1917 → 2000年代 → 2014 → 2019 → 受験生の脳には？ → 続きは本編で。
@@ -102,6 +103,40 @@ def page(section):
             f"{css}{base.VIDEO_CSS}{SHORT_CSS}</style></head><body>{section.replace('THUMB', THUMB)}</body></html>")
 
 
+COVER = f"""<div class="c-top"><p class="round">新常識クロニクル</p><h1>受験生、<br>朝ごはん<br>どっち？</h1></div>
+<div class="c-mid"><p class="c-side" style="top:90px">食べる？</p><div class="c-egg"><div class="c-yolk">VS</div></div>
+<p class="c-side" style="top:640px;color:#FFF6E6">抜く？</p></div>
+<div class="tape c-t1">100年の研究で判定！</div><div class="tape c-t2">受験生必見</div>"""
+COVER_CSS = (".c-top{position:absolute;left:0;top:0;width:1080px;height:760px;background:#2B1E16;padding:140px 80px 0;box-sizing:border-box}"
+             ".c-top h1{font-size:150px;color:#FFF6E6;line-height:1.12}"
+             ".c-mid{position:absolute;left:0;top:760px;width:1080px;height:1160px;"
+             "background:linear-gradient(170deg,#C8401F 0 50%,#2A64C2 50% 100%)}"
+             ".c-side{position:absolute;left:0;width:1080px;text-align:center;font-family:'M PLUS Rounded 1c',sans-serif;"
+             "font-weight:900;font-size:190px;line-height:1;color:#FFF6E6;-webkit-text-stroke:16px #2B1E16;paint-order:stroke fill;margin:0}"
+             ".c-egg{position:absolute;left:390px;top:330px;width:300px;height:300px;border-radius:50%;background:#FFFDF8;box-shadow:0 0 0 14px #2B1E16}"
+             ".c-yolk{position:absolute;left:80px;top:80px;width:140px;height:140px;border-radius:50%;background:#F6C343;display:flex;"
+             "align-items:center;justify-content:center;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:900;font-size:84px;color:#2B1E16}"
+             ".tape{position:absolute;background:linear-gradient(180deg,#F8CD55,#F2BC36);clip-path:polygon(" + base.ZIG + "," + base.ZAG + ");"
+             "font-family:'M PLUS Rounded 1c',sans-serif;font-weight:900;color:#2B1E16}"
+             ".c-t1{left:90px;top:1690px;padding:20px 70px;font-size:84px;transform:rotate(-3deg)}"
+             ".c-t2{right:40px;top:150px;padding:10px 46px;font-size:56px;transform:rotate(6deg)}")
+
+
+def cover(path):
+    """縦サムネイル(表紙)。本編の答えは出さない。"""
+    work = os.path.abspath(os.path.join(OUT, "short_frames"))
+    os.makedirs(work, exist_ok=True)
+    h, js = os.path.join(work, "cover.html"), os.path.join(work, "cover.js")
+    html = page(f"<section class='dark' style='padding:0'>{COVER}</section>").replace("</style>", COVER_CSS + "</style>")
+    open(h, "w", encoding="utf-8").write(html)
+    open(js, "w").write(base.NODE_SHOT.replace("width: 1920, height: 1080", "width: 1080, height: 1920")
+                        .replace("const jobs = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'));",
+                                 "const jobs = [{id: 'cover', html: process.argv[2], dir: '', ev: [], fps: 30, frames: []}];")
+                        .replace("console.log('絵', j.id, j.frames.length);", "await pg.screenshot({ path: process.argv[3] });"))
+    subprocess.run(["node", js, h, os.path.abspath(path)], check=True, env={**os.environ, "NODE_PATH": "/opt/node-tools/node_modules"})
+    return path
+
+
 def timeline(narr, vlen, events, egg):
     ev = [{"k": "rise", "sel": ".round", "t": 0.0, "d": 0.4}]
     last_t, tape_t = 0.3, None
@@ -122,6 +157,10 @@ def timeline(narr, vlen, events, egg):
 
 
 def main():
+    thumbs = os.path.join(OUT, "..", "thumbnails")
+    if "--cover" in sys.argv:
+        print(cover(os.path.join(thumbs, "asagohan_short.png")))
+        return
     if "--text" in sys.argv:
         for sid, _, narr, _, _ in SCENES:
             print(f"[{sid}] {narrate.mm_text(narr)}")
@@ -151,7 +190,10 @@ def main():
     bank = base.sfx_bank(RATE)
     total = sum(round(d * FPS) / FPS for _, d in plans)
     buf = np.zeros(int((total + 1) * RATE), dtype="float32")
-    t0, concat = 0.0, ["ffconcat version 1.0"]
+    cov = os.path.abspath(cover(os.path.join(thumbs, "asagohan_short.png")))   # 冒頭0.5秒は表紙(アプリで表紙に選ぶ)
+    COV = 0.5
+    buf = np.concatenate([np.zeros(int(COV * RATE), dtype="float32"), buf])
+    t0, concat = COV, ["ffconcat version 1.0", f"file '{cov}'", f"duration {COV}"]
     for (sid, _, _), v, (ev, dur), j in zip(sl, vs, plans, jobs):
         dur = round(dur * FPS) / FPS
         s = int((t0 + LEAD) * RATE)
