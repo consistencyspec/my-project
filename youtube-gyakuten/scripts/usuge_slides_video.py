@@ -106,7 +106,7 @@ base.EVENTS = {
     "sh4": [(*CARD(1), "いちばん上のA"), (*CARD(2), "Bには"), (*CARD(3), "C1の"), ("rise", ".note", "ふつうのシャンプーは"),
             ("show", "section > p.src", None)],
     "verdict": [(*CARD(1), "毎日洗っても"), (*CARD(2), "育毛という"), (*CARD(3), "薄毛が気になったら"), ("pop", ".note", "動物の脂から")],
-    "outro": [("rise", ".chips", "というわけで"), ("rise", "h1", "人類は、髪のために"), ("rise", "section > p:nth-child(4)", "今日の判定"),
+    "outro": [("rise", ".chips", "というわけで"), ("rise", "h1", "逆立ちから"), ("rise", "section > p:nth-child(4)", "今日の判定"),
               ("rise", ".note", "チャンネル登録")],
 }
 # 第1位の「シャンプー」はハンコと同じ動きで、まっすぐ押す
