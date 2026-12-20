@@ -151,7 +151,7 @@ class GenreBudgetPageTests(unittest.TestCase):
         self.assertEqual(sorted(pages), ["1man", "2man"])          # 3万円以上は全件と同じなので作らない
         self.assertEqual(len(pages["1man"][1]), 3)
         html = site.genre_budget_page("rice", *pages["1man"])
-        self.assertIn("寄付額1万円以内で選ぶなら", html)
+        self.assertIn("お米 1万円以内のおすすめ", html)
         self.assertIn('href="/rice/2man/"', html)
 
 
