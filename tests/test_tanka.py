@@ -95,3 +95,25 @@ class BuildTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SoubaTests(unittest.TestCase):
+    def test_series_chart_and_tax(self):
+        from datetime import date, timedelta
+        import souba
+        prods = [tr.Product(f"c{i}", "米 10kg", "", "店", 4000, "u", "", 10, 4.0, amount=10000) for i in range(3)]
+        prices = {f"c{i}": {date(2026, 11, 1) + timedelta(days=d): 4000 - d * 10 for d in range(10)} for i in range(3)}
+        series = souba.souba_series(prods, 1000, prices, date(2026, 11, 10))
+        self.assertEqual(len(series), 10)
+        self.assertAlmostEqual(series[0][1], 400.0)
+        html = souba.souba_chart(series, "1kg", food=True)
+        self.assertIn("<svg", html)
+        self.assertIn("下がって", html)
+        self.assertEqual(souba.souba_chart(series[:5], "1kg"), "")       # 7日分ないときは出さない
+        self.assertIn("消費税1%の対象", souba.tax_note(True, date(2026, 12, 20)))
+        self.assertIn("10%のまま", souba.tax_note(False, date(2026, 12, 20)))
+        self.assertEqual(souba.tax_note(True, date(2029, 4, 1)), "")      # 期間が終わったら出さない
+
+    def test_kome_excludes_gravel(self):
+        raws = [raw("g", "砂利 白玉 20kg(10kg×2袋) /約0.25平米", 3880), raw("r", "お米 10kg 白米", 3800)]
+        self.assertEqual([p.code for p in tr.rank_category(raws, CATS["kome"])], ["r"])
