@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 
+from souba import load_history, souba_chart, souba_series, tax_note  # noqa: E402
 from unitprice import rank_category, yen_unit  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "sites" / "common"))
@@ -81,6 +82,7 @@ class Site:
         self.updated_day = dt.strftime("%-m月%-d日") if dt else "今日"
         self.updated_short = dt.strftime("%-m/%-d") if dt else ""
         self.year = today.year
+        self.history = load_history(HERE / "data" / "history.csv")
         self.results = {}
         for cat in config["categories"]:
             ranked = rank_category(snapshot.get("categories", {}).get(cat["slug"], []), cat, overrides,
@@ -276,8 +278,10 @@ class Site:
 <h1 class="ch1"><small>{e(self.updated_day)}の</small>{e(name)}の相場と<br>安い順ランキング</h1>
 <p class="verdict">{e(per)}あたりの相場は<b>{yen_unit(typical)}円</b>前後。<br>
 いちばん安いのは<b class="red">{yen_unit(top.unit_price)}円</b>です。<small>(送料込みの{len(ranked)}件を比較)</small></p>
+{tax_note(cat.get("food"), self.today)}
 <p class="lead">{e(intro)}</p>
 {extra}
+{souba_chart(souba_series(ranked, cat["per"]["div"], self.history, self.today), per, cat.get("food"))}
 <div class="controls" data-controls hidden>
 <label>並び順<select data-sort><option value="unit">{e(per)}あたりが安い順</option><option value="price">値段が安い順</option><option value="reviews">レビューが多い順</option></select></label>
 </div>

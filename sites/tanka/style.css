@@ -227,3 +227,21 @@ b, strong { font-weight: 600; }
 .nw-nav a:hover { color: var(--ink); }
 .nw-next { text-align: right; margin-left: auto; }
 @media (max-width: 600px) { .nw-h1 { font-size: 1.3rem; } .nw-body { font-size: .9rem; } }
+
+/* 相場の推移・消費税の表示 */
+.tax { max-width: 720px; margin: 0 auto 18px; font-size: .8rem; line-height: 1.9; color: var(--ink-2); text-align: center; padding: 10px 14px; border: 1px solid var(--rule); }
+.tax b { color: var(--ink); font-weight: 600; }
+.tax-food { border-color: var(--accent); }
+.tax-food b { color: var(--accent); }
+.tax a { margin-left: 6px; }
+.sb { max-width: 760px; margin: 0 auto 26px; }
+.sb .band { margin-top: 30px; }
+.sb-note { text-align: center; font-size: .9rem; margin: 0 0 8px; }
+.sb-note b { font-family: var(--latin); font-size: 1.2rem; font-weight: 500; }
+.sb-svg { display: block; width: 100%; height: auto; }
+.sb-grid { stroke: var(--rule); stroke-width: 1; }
+.sb-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sb-dot { fill: var(--accent); }
+.sb-tax { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 4 4; }
+.sb-ax { font-size: 15px; fill: var(--ink-3); font-family: var(--latin); }
+.sb-src { font-size: .7rem; color: var(--ink-3); text-align: center; margin-top: 4px; }
