@@ -1,100 +1,84 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>eBay輸出の利益チェック</title>
-<meta name="claude:search" content="eBay輸出セラー向けの利益管理キットの説明ページ。販売価格・仕入れ値・関税率などを動かすと、手元に残る利益がその場で計算され、見本の12商品のうち赤字になる商品が分かる。航空便の封筒のような白・青・赤の見た目。利益計算機、輸出採算シミュレーター。">
+<title>eBay米国発送の利益くらべ</title>
+<meta name="claude:search" content="日本からアメリカへeBayの商品を送るときの発送方法くらべ。重さ、箱のサイズ、販売価格を入れると、SpeedPAK Economy、DHL、EMS、国際エアパケットの送料と残る利益を比べられる。航空便の封筒のような白・青・赤の見た目。送料シミュレーター、輸出の利益計算機。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1626);--ink:light-dark(#111a2b,#eef2f8);--sub:light-dark(#4d586b,#b0bccd);--blue:light-dark(#174a9c,#8db6ff);--band:light-dark(#174a9c,#123a7c);--red:light-dark(#c9281f,#ff8b80);--line:light-dark(#cfd6e2,#33415a);--soft:light-dark(#f6e9e7,#331c22)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1626);--ink:light-dark(#111a2b,#eef2f8);--sub:light-dark(#4d586b,#b0bccd);--blue:light-dark(#174a9c,#8db6ff);--band:light-dark(#174a9c,#123a7c);--red:light-dark(#c9281f,#ff8b80);--line:light-dark(#cfd6e2,#33415a);--soft:light-dark(#e9f0fb,#16294a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
 .air{height:14px;background:repeating-linear-gradient(115deg,#c9281f 0 26px,#fff 26px 44px,#174a9c 44px 70px,#fff 70px 88px)}
-section,header,footer{padding:clamp(28px,5vw,60px) max(5vw,16px)}
-.in{max-width:1120px;margin:auto}
-h1{font-size:clamp(30px,5.4vw,50px);line-height:1.2;font-weight:900;margin:0 0 12px;word-break:auto-phrase}
-h2{font-size:clamp(23px,3.4vw,32px);line-height:1.3;font-weight:900;margin:0 0 12px;word-break:auto-phrase}
-h3{font-size:18px;margin:0 0 6px}p{margin:0 0 14px;max-width:42em}small,.s{font-size:14px;color:var(--sub)}
-.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);margin-top:24px}
-.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-label{display:block;font-weight:500;font-size:14px}
-input,select{width:100%;height:46px;margin-top:4px;padding:0 12px;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:4px}
-input[type=range]{padding:0;border:0;accent-color:var(--red)}
+section,header{padding:clamp(26px,4.5vw,52px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+h1{font-size:clamp(28px,4.8vw,44px);line-height:1.2;font-weight:900;margin:0 0 10px;word-break:auto-phrase}
+h2{font-size:clamp(22px,3.2vw,30px);line-height:1.3;font-weight:900;margin:0 0 12px;word-break:auto-phrase}
+p{margin:0 0 12px;max-width:44em}.s{font-size:14px;color:var(--sub)}
+.f{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:22px 0}
+label{font-weight:500;font-size:14px}
+input{width:100%;height:46px;margin-top:4px;padding:0 12px;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:4px}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.b{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:10px;align-items:center;margin:9px 0;font-variant-numeric:tabular-nums}
-.b span:last-child{text-align:right;font-weight:700}.t{height:26px;position:relative}.t i{position:absolute;inset-block:0;background:var(--blue)}.t i.c{opacity:.55}
-.t i.neg{background:var(--red)}
-.res{border-top:3px solid var(--ink);margin-top:16px;padding-top:12px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
-.res b{font-size:clamp(34px,6vw,54px);line-height:1.1;font-weight:900;color:var(--blue)}.neg b,b.neg{color:var(--red)}
-#rep{background:var(--band);color:#fff}#rep .s,#rep p{color:#dfe9fb}
-.sheet{background:var(--bg);color:var(--ink);padding:clamp(14px,2.5vw,28px);margin-top:20px}
-.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.k b{display:block;font-size:clamp(20px,4vw,36px);line-height:1.2;font-weight:900}.k span{font-size:14px;color:var(--sub)}
-.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;margin-bottom:20px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:18px;font-size:15px}
-th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}th{font-size:13px;color:var(--sub)}th:first-child,td:first-child{text-align:left}
-tr.bad td{background:var(--soft)}tr.bad td:last-child{color:var(--red)}td:last-child{font-weight:700}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:20px}.three>div{border-top:3px solid var(--blue);padding-top:12px}
-.yen{font-size:34px;font-weight:900;line-height:1.3}ul{padding-left:1.2em;margin:0}li{margin:5px 0}
-dt{font-weight:700;margin-top:16px}dd{margin:2px 0 0;max-width:46em}
-@media(max-width:760px){.two,.three{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.o{display:none}.b{grid-template-columns:6em minmax(0,1fr) 5.2em}.ctl{grid-template-columns:minmax(0,1fr)}table{font-size:14px}}
+.m{display:grid;grid-template-columns:15em minmax(0,1fr) 7.5em 8.5em;gap:6px 18px;align-items:center;padding:14px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.m.best{background:var(--soft)}.m b{font-size:17px}.m small{display:block;font-size:13px;color:var(--sub);line-height:1.5}
+.t{height:24px}.t i{display:block;height:100%;background:var(--blue)}.best .t i{background:var(--red)}
+.r{text-align:right}.r strong{font-size:23px;font-weight:900}.neg{color:var(--red)}.off{color:var(--sub)}
+.h{font-size:13px;color:var(--sub);padding-block:6px;border-bottom:2px solid var(--ink)}
+#due{background:var(--band);color:#fff}#due .s,#due p{color:#e2ebfa}#due a{color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:18px}.two b{font-size:26px;font-weight:900;display:block}
+ul{padding-left:1.2em;margin:0}li{margin:7px 0}a{color:var(--blue)}
+@media(max-width:820px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr);gap:16px}.m{grid-template-columns:minmax(0,1fr) 7em 7.5em}.m .t{grid-column:1/-1;grid-row:2;height:10px}.h span:nth-child(2){display:none}}
+@media(max-width:420px){.m{gap:6px 8px;grid-template-columns:minmax(0,1fr) 5em 6em;padding-inline:4px}.r strong{font-size:19px}}
 </style></head><body>
 <div class="air"></div>
 <header><div class="in">
-<h1>eBayで売れた商品、手元にいくら残っていますか</h1>
-<p>手数料、為替、関税、送料を引いた「本当の利益」を、1商品ずつ確かめるための道具です。まずは、あなたの商品の数字を入れてみてください。</p>
-<div class="two"><div class="f">
-<label>販売価格(ドル)<input id="sell" type="number" inputmode="decimal" min="0" step="any" value="59.99"></label>
-<label>仕入れ値(円)<input id="buy" type="number" inputmode="numeric" min="0" value="3500"></label>
+<h1>アメリカへの発送、どれがいちばん残るか</h1>
+<p>商品の数字を入れると、発送方法ごとの費用と利益を比べられます。アメリカ本土48州あてです。</p>
+<div class="f">
+<label>販売価格(ドル)<input id="sell" type="number" inputmode="decimal" min="0" step="any" value="79.99"></label>
 <label>もらう送料(ドル)<input id="ship" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
-<label>実際の発送費(円)<input id="cost" type="number" inputmode="numeric" min="0" value="2500"></label>
+<label>仕入れ値(円)<input id="buy" type="number" inputmode="numeric" min="0" value="4000"></label>
+<label>梱包後の重さ(g)<input id="wt" type="number" inputmode="numeric" min="1" value="450"></label>
 <label>1ドル(円)<input id="fx" type="number" inputmode="decimal" min="1" step="any" value="150"></label>
-<label>関税率(%)<input id="tar" type="number" inputmode="decimal" min="0" step="any" value="15"></label>
+<label>箱の長さ(cm)<input id="L" type="number" inputmode="decimal" min="0" step="any" value="22"></label>
+<label>箱の幅(cm)<input id="W" type="number" inputmode="decimal" min="0" step="any" value="16"></label>
+<label>箱の高さ(cm)<input id="H" type="number" inputmode="decimal" min="0" step="any" value="10"></label>
+<label>関税率(%)<input id="tar" type="number" inputmode="decimal" min="0" step="any" value="12.5"></label>
 <label>広告率(%)<input id="ad" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
-<label>届け先<select id="us"><option value="1">アメリカ</option><option value="0">それ以外</option></select></label>
-</div><div aria-live="polite"><div id="bars"></div><div class="res" id="res"></div>
-<p class="s" style="margin-top:12px">eBay手数料13.25%+海外取引1.65%+為替コスト2%+1件0.40ドル、梱包150円で計算した目安です。関税率15%は仮の数字です。商品や時期で変わるため、ご自身の条件に直してください。</p></div></div>
+</div>
+<div class="m h"><span>発送方法</span><span>送料の長さ</span><span class="r">送料など</span><span class="r">残る利益</span></div>
+<div id="list" aria-live="polite"></div>
+<p class="s" style="margin-top:14px">送料などには、関税そのものを含みません(利益からは引いています)。eBay手数料13.25%、海外取引1.65%、為替コスト2%、1件0.40ドル、梱包150円で計算した目安です。</p>
 </div></header>
-<section id="rep"><div class="in">
-<h2>毎月、赤字の商品が一覧で見つかります</h2>
-<p>下は架空の12商品で作った見本です。関税率と為替を動かすと、どの商品が赤字に変わるかが分かります。</p>
-<div class="sheet"><div class="ctl">
-<label>関税率 <span id="t2v"></span><input id="t2" type="range" min="0" max="30" step="0.5" value="15"></label>
-<label>1ドル <span id="f2v"></span><input id="f2" type="range" min="120" max="170" step="1" value="150"></label></div>
-<div class="k" id="kpi"></div>
-<table><thead><tr><th>商品(見本)</th><th class="o">届け先</th><th>売上</th><th class="o">手数料・関税</th><th class="o">仕入れ・発送</th><th>利益</th></tr></thead><tbody id="rows"></tbody></table></div>
-</div></section>
-<section><div class="in">
-<h2>お渡しを予定しているもの</h2>
-<p>いまは発売前で、必要とする方がいるかを確かめている段階です。内容と価格は変わることがあります。</p>
-<div class="three">
-<div><h3>利益管理キット</h3><div class="yen">9,800円</div><p class="s">買い切り。先行モニターは4,980円</p><ul><li>1商品の利益計算と仕入れ上限の計算</li><li>月ごとの利益集計と赤字商品の一覧</li><li>使い方のガイド</li></ul></div>
-<div><h3>月額の更新</h3><div class="yen">2,980円</div><p class="s">希望する方だけ。キットだけでも使えます</p><ul><li>関税、手数料、送料の変更を反映した更新版</li><li>何が変わり、利益にどう響くかの解説</li></ul></div>
-<div><h3>含まれないもの</h3><ul><li>「売れる商品」のリストや相場データ</li><li>利益が出るという保証</li><li>税務の相談や確定申告の代行</li></ul></div>
-</div></div></section>
-<section style="padding-top:0"><div class="in"><h2>よくある質問</h2><dl>
-<dt>eBayのパスワードは必要ですか</dt><dd>いりません。自分で入力した数字、または自分で用意した売上の一覧を使う形で作ります。</dd>
-<dt>どんな人に向いていますか</dt><dd>毎月ある程度の数を売っていて、商品ごとの利益までは追えていない方です。月に数個の販売なら、上の計算だけで足りることが多いです。</dd>
-<dt>このページに入れた数字は送られますか</dt><dd>送られません。計算はお使いの画面の中だけで行います。</dd>
-<dt>先行モニターになるには</dt><dd>このページを送った人に「興味あり」と返信してください。お支払いは、完成したものを確認したあとにご案内します。</dd>
-</dl></div></section>
-<footer><div class="in s">eBayは eBay Inc. の商標です。このページと道具は、eBay Inc. とは関係のない個人が作っています。</div></footer>
+<section id="due"><div class="in"><h2>郵便で送っているなら、期限は2つです</h2>
+<div class="two"><div><b>1月20日</b><p>関税がかかる米国あての郵便は、電子申告(Entry Type 13)か正式通関が必要になります。日本郵便やZonosでの具体的な対応は、まだ確認できていません。</p><p class="s"><a href="https://www.cbp.gov/newsroom/national-media-release/international-mail-entry-type-13-mandatory-implementation-date">米国税関の発表</a></p></div>
+<div><b>2月1日</b><p>国際郵便が値上がりします。米国あてEMSは500gまでが3,900円から7,400円、1kgまでが5,300円から7,400円です。</p><p class="s"><a href="https://www.post.japanpost.jp/service/send/oversea/information/fee_revision_2027/charges.pdf">日本郵便の新料金表</a></p></div></div></div></section>
+<section><div class="in"><h2>数字の出どころと注意</h2><ul>
+<li><b>SpeedPAK Economy</b>:<a href="https://static.orangeconnex.com/capricorn/selfQuery/1141130239112384512.pdf">2026年3月25日発効の料金表</a>。通関手数料245円と、関税額の2.1%を足しています。容積重量は 長さ×幅×高さ÷8,000。上限は1,300ドル、最長辺66cm。8月に燃油の改定があったため、今の料金はCPaSSの見積もりで確かめてください。</li>
+<li><b>SpeedPAK via DHL</b>:<a href="https://static.orangeconnex.com/capricorn/selfQuery/1144701299044913152.pdf">2026年3月15日発効の基本料金</a>と関税額の2.1%だけです。燃油、通関、その他の追加料金は入っていないので、実際はもっと高くなります。容積重量は÷5,000で計算しています。</li>
+<li><b>EMS・国際エアパケット</b>:郵便料金だけです。関税の前払いに使うZonosまたはSafePackageの手数料は入っていません。エアパケットは2月からの料金です。</li>
+<li><b>関税率12.5%</b>:<a href="https://wwwcojp2.ebay.com/tariffs">日本製品の合計税率</a>(2026年7月時点)です。中国製など、原産国が違う商品は変わります。</li>
+</ul></div></section>
 <div class="air"></div>
 <script>{
-// ebay_export/profit.py の calc() と同じ計算式
-function calc(p,o){const r=o.fx,g=(p.sell+p.ship)*r,fee=g*(.1325+.0165+.02+o.ad)+.4*r,tar=p.us?p.sell*r*o.tar:0,c=p.cost+150;return{g,fee,tar,c,buy:p.buy,profit:Math.floor(g-fee-tar-c-p.buy)}}
 const $=i=>document.getElementById(i),n=i=>Math.max(0,+$(i).value||0),y=v=>(v<0?'−':'')+Math.abs(Math.round(v)).toLocaleString('ja-JP')+'円';
-function one(){const o={fx:n('fx'),tar:n('tar')/100,ad:n('ad')/100},p={sell:n('sell'),ship:n('ship'),buy:n('buy'),cost:n('cost'),us:$('us').value==='1'},r=calc(p,o);
-const total=Math.max(r.g,r.fee+r.tar+r.c+r.buy,1),pc=v=>v/total*100;let at=pc(r.g);
-const bar=(l,v,c)=>{at-=pc(v);return`<div class="b"><span>${l}</span><div class="t"><i class="c ${at<0?'neg':''}" style="left:${Math.max(at,0)}%;width:${pc(v)}%"></i></div><span>−${y(v)}</span></div>`};
-$('bars').innerHTML=`<div class="b"><span>売上</span><div class="t"><i style="left:0;width:${pc(r.g)}%"></i></div><span>${y(r.g)}</span></div>`+bar('手数料・為替',r.fee)+bar('関税',r.tar)+bar('発送・梱包',r.c)+bar('仕入れ',r.buy);
-$('res').className='res'+(r.profit<0?' neg':'');$('res').innerHTML=`<span>残る利益</span><b>${y(r.profit)}</b><span>売上の${r.g?Math.round(r.profit/r.g*100):0}%</span>`}
-const items=[['一番くじ フィギュア',6000,129.99,3500,1],['フィルムカメラ',18000,239,3200,1],['ガチャ 全種セット',1800,34.99,1500,1],['プライズ フィギュア',2500,49.99,2800,1],['限定ぬいぐるみ',3200,54.99,2600,0],['万年筆',9500,124,1900,1],['精密ドライバー',1400,32.5,1700,1],['剪定ばさみ',4200,69,2100,0],['変身ベルト',7800,109,4300,1],['限定タンブラー',3900,58,2700,1],['シール帳',1200,28,1300,0],['古い腕時計',14000,189,2200,1]];
-function rep(){const o={fx:+$('f2').value,tar:+$('t2').value/100,ad:0};$('t2v').textContent=$('t2').value+'%';$('f2v').textContent=o.fx+'円';
-const R=items.map(a=>({n:a[0],us:a[4],...calc({buy:a[1],sell:a[2],ship:0,cost:a[3],us:a[4]},o)})).sort((a,b)=>a.profit-b.profit),s=k=>R.reduce((t,r)=>t+r[k],0),bad=R.filter(r=>r.profit<0).length;
-$('kpi').innerHTML=`<div><span>売上</span><b>${y(s('g'))}</b></div><div><span>残る利益</span><b class="${s('profit')<0?'neg':''}">${y(s('profit'))}</b></div><div><span>赤字の商品</span><b class="${bad?'neg':''}">${bad}件</b></div>`;
-$('rows').innerHTML=R.map(r=>`<tr class="${r.profit<0?'bad':''}"><td>${r.n}</td><td class="o">${r.us?'アメリカ':'その他'}</td><td>${y(r.g)}</td><td class="o">${y(r.fee+r.tar)}</td><td class="o">${y(r.c+r.buy)}</td><td>${y(r.profit)}</td></tr>`).join('')}
-for(const i of['sell','buy','ship','cost','fx','tar','ad','us'])$(i).addEventListener('input',one);for(const i of['t2','f2'])$(i).addEventListener('input',rep);one();rep()
+// [重さの上限kg, 円]
+const tenth=a=>a.map((v,i)=>[(i+1)/10,v]);
+const ECO=[...tenth([1227,1367,1581,1778,2060,2222,2321,2703,2820,3020,3136,3250,3366,3704,3816,3935,4046,4165,5056,5245]),[2.5,5582],[3,6333],[3.5,6958],[4,7704],[4.5,9135],[5,11733]];
+const DHL=[[.5,2727],[1,3078],[1.5,3207],[2,3365],[2.5,3753],[3,4138],[3.5,4616],[4,5010],[4.5,5405],[5,5800]];
+const EMS=[[.5,3900],[.6,4180],[.7,4460],[.8,4740],[.9,5020],[1,5300],[1.25,5990],[1.5,6600],[1.75,7290],[2,7900],[2.5,9100],[3,10300],[3.5,11500],[4,12700],[4.5,13900],[5,15100]];
+const EMS2=[[1,7400],[2,10300],[3,13000],[4,15700],[5,18400]];
+const AIR=tenth([1680,1940,2200,2460,2720,2980,3240,3500,3760,4020,4280,4540,4800,5060,5320,5580,5840,6100,6360,6620]);
+const pick=(t,kg)=>(t.find(r=>kg<=r[0]+1e-9)||[])[1];
+function run(){const sell=n('sell'),fx=n('fx'),g=(sell+n('ship'))*fx,duty=sell*fx*n('tar')/100,kg=Math.max(n('wt')/1000,.001),d=[n('L'),n('W'),n('H')].sort((a,b)=>b-a),vol=d[0]*d[1]*d[2],girth=d[0]+2*(d[1]+d[2]);
+const rest=g-g*(.1325+.0165+.02+n('ad')/100)-.4*fx-duty-150-n('buy');
+const e=Math.max(kg,vol/8000),h=Math.max(kg,vol/5000);
+const M=[['SpeedPAK Economy','追跡つき。8〜12営業日',pick(ECO,e),245+duty*.021,sell>1300?'1,300ドルを超えるため不可':d[0]>66||girth>274?'サイズ超過':'',`計算に使う重さ ${e.toFixed(2)}kg`],
+['SpeedPAK via DHL','燃油・通関などは別。速い',pick(DHL,h),duty*.021,'',`計算に使う重さ ${h.toFixed(2)}kg`,1],
+['EMS(1月まで)','1月20日からの通関に注意',pick(EMS,kg),0,'',''],['EMS(2月から)','前払いの手数料は別',pick(EMS2,kg),0,'','' ],['国際エアパケット(2月から)','2kgまで。前払いの手数料は別',pick(AIR,kg),0,'','']]
+.map(m=>({n:m[0],s:[m[1],m[5]].filter(Boolean).join(' / '),c:m[2]==null?null:m[2]+m[3],no:m[4]||(m[2]==null?'重さの範囲外':''),part:m[6]}));
+const max=Math.max(...M.map(m=>m.no?0:m.c),1),ok=M.filter(m=>!m.no&&!m.part&&!/1月まで/.test(m.n)).sort((a,b)=>a.c-b.c)[0];
+$('list').innerHTML=M.map(m=>m.no?`<div class="m off"><span><b>${m.n}</b><small>${m.no}</small></span><div class="t"></div><span class="r">—</span><span class="r">—</span></div>`:`<div class="m ${m===ok?'best':''}"><span><b>${m.n}</b><small>${m.s}</small></span><div class="t"><i style="width:${m.c/max*100}%"></i></div><span class="r">${y(m.c)}${m.part?'〜':''}</span><span class="r"><strong class="${rest-m.c<0?'neg':''}">${y(rest-m.c)}</strong>${m.part?'<small>これより減る</small>':''}</span></div>`).join('')}
+for(const i of['sell','ship','buy','wt','fx','L','W','H','tar','ad'])$(i).addEventListener('input',run);run()
 }</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body></html>
