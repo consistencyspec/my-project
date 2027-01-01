@@ -20,6 +20,8 @@
 米国向けEMSは2027-02-01に値上げ。500gまで 3,900円→7,400円、1kgまで 5,300円→7,400円。
 出典: https://www.post.japanpost.jp/service/send/oversea/information/fee_revision_2027/charges.pdf / https://www.post.japanpost.jp/send/oversea/charge/list-ems/zone4.html
 
+追跡つきの国際エアパケットなら、改定後も500gまで2,720円、1kgまで4,020円(同じ料金表)。フレーム1本の利益は300ドルで約1.5万円まで上がり、必要数は月14本になる。ただし、米国向けで関税の前払い(DDP)に対応するか、補償の範囲は未確認。
+
 ## 追記(同日):3Dプリント部品は保留
 カメラと工具は詳しくないとのこと。この案は「現物を測れる、よく知る分野」が前提なので、**分野が決まるまで進めない**。
 
